@@ -1,15 +1,17 @@
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useEffect, useState } from "react";
 import { EmptyState, Icon, Message, SelectField, TextField } from "../shared/ui";
 import { ThemeToggle } from "../shared/theme/ThemeToggle";
 import { usePriceList } from "../modules/storefront/usePriceList";
 import { BurstHero } from "../modules/storefront/BurstHero";
 import { SproutMark } from "../modules/storefront/SproutMark";
 import { ProductShowcase } from "../modules/storefront/ProductShowcase";
+import { fetchShowcases } from "../modules/storefront/api";
+import { productForShowcase, withFallback, type Showcases } from "../modules/storefront/showcase";
+import { env } from "../shared/config/env";
 import { FEATURED_PRODUCTS, NEW_PRODUCTS, OPENING_HOURS, STAFF_URL, PHONE_DISPLAY, WHATSAPP_GREETING, telHref, whatsappHref, type FeaturedProduct } from "../modules/storefront/shopInfo";
 import {
   EMPTY_PRICE_FILTERS,
   availabilityNote,
-  findProduct,
   liveOffer,
   categoriesOf,
   countText,
@@ -32,6 +34,15 @@ const HERO_WITH_SPROUT = true;
 export function PublicPricesPage() {
   const { products, branches, branchId, setBranchId, isLoading, failed, updatedAt, now, changed } = usePriceList();
   const [filters, setFilters] = useState<PriceListFilters>(EMPTY_PRICE_FILTERS);
+  // Las vitrinas que armó Administración; si no armó ninguna o falla la consulta, las de siempre.
+  const [showcases, setShowcases] = useState<Showcases | null>(null);
+  useEffect(() => {
+    let alive = true;
+    fetchShowcases(env.supabaseUrl).then((loaded) => { if (alive) setShowcases(loaded); }, () => undefined);
+    return () => { alive = false; };
+  }, []);
+  const featured = withFallback(showcases?.destacados, FEATURED_PRODUCTS);
+  const novelties = withFallback(showcases?.novedades, NEW_PRODUCTS);
 
   const categories = categoriesOf(products);
   const visible = filterProducts(products, filters);
@@ -41,14 +52,14 @@ export function PublicPricesPage() {
   const live = updatedAt !== null && !failed;
   const whatsapp = whatsappHref(WHATSAPP_GREETING);
   // Las vitrinas muestran el precio y el stock de hoy del producto, si el local lo tiene cargado.
-  const offerFor = (product: FeaturedProduct) => liveOffer(findProduct(products, product.find));
+  const offerFor = (product: FeaturedProduct) => liveOffer(productForShowcase(products, product));
   // El buscador de la cabecera escribe en el de la lista; al enviar, baja hasta ella.
   const goToList = (event: FormEvent) => {
     event.preventDefault();
     document.getElementById("precios")?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
   // «Ver en la lista»: deja la lista filtrada por ese producto, sin rubro ni filtro de stock.
-  const seeInList = (product: FeaturedProduct) => setFilters({ ...EMPTY_PRICE_FILTERS, search: findProduct(products, product.find)?.name ?? product.name });
+  const seeInList = (product: FeaturedProduct) => setFilters({ ...EMPTY_PRICE_FILTERS, search: productForShowcase(products, product)?.name ?? product.name });
 
   return (
     <div className="sitio">
@@ -99,7 +110,7 @@ export function PublicPricesPage() {
             <h2 className="sitio__subtitulo" id="destacados-titulo">Destacados</h2>
             <p className="sitio__nota">Lo que más sale del local.</p>
           </div>
-          <ProductShowcase label="Productos destacados" products={FEATURED_PRODUCTS} offerFor={offerFor} offersLoading={isLoading} onSeeInList={seeInList} />
+          <ProductShowcase label="Productos destacados" products={featured} offerFor={offerFor} offersLoading={isLoading} onSeeInList={seeInList} />
         </section>
 
         <section className="sitio__ancho sitio__seccion" id="novedades" aria-labelledby="novedades-titulo">
@@ -107,7 +118,7 @@ export function PublicPricesPage() {
             <h2 className="sitio__subtitulo" id="novedades-titulo">Novedades</h2>
             <p className="sitio__nota">Lo último que entró.</p>
           </div>
-          <ProductShowcase label="Novedades" tone="panel" products={NEW_PRODUCTS} offerFor={offerFor} offersLoading={isLoading} onSeeInList={seeInList} />
+          <ProductShowcase label="Novedades" tone="panel" products={novelties} offerFor={offerFor} offersLoading={isLoading} onSeeInList={seeInList} />
         </section>
 
         <section className="sitio__ancho sitio__seccion" id="precios" aria-labelledby="precios-titulo">

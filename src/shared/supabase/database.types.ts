@@ -1,7 +1,8 @@
 /**
- * El contrato entre este sitio y la base del sistema Alverde: las dos consultas públicas que
+ * El contrato entre este sitio y la base del sistema Alverde: las tres consultas públicas que
  * puede ejecutar un visitante sin cuenta. Están definidas en el repositorio del sistema
- * (supabase/migrations/20261127130000_lista_de_precios_publica.sql). Si allá cambian sus
+ * (supabase/migrations/20261127130000_lista_de_precios_publica.sql y
+ * 20261129160000_vitrinas_del_sitio.sql). Si allá cambian sus
  * columnas, hay que cambiar este archivo y `priceList.ts` en el mismo momento.
  */
 export type Database = {
@@ -25,6 +26,18 @@ export type Database = {
           sold_by_weight: boolean;
           price: number;
           availability: string;
+        }[];
+      };
+      public_showcase: {
+        Args: Record<string, never>;
+        Returns: {
+          section: string;
+          position: number;
+          product_id: string;
+          product_name: string;
+          brand_name: string | null;
+          story: string | null;
+          photo_path: string | null;
         }[];
       };
     };
