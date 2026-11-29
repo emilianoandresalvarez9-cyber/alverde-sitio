@@ -1,10 +1,10 @@
-import { useEffect, useState } from "react";
+import { type FormEvent, useEffect, useState } from "react";
 import { EmptyState, Icon, Message, SelectField, TextField } from "../shared/ui";
 import { ThemeToggle } from "../shared/theme/ThemeToggle";
 import { usePriceList } from "../modules/storefront/usePriceList";
-import { Portada } from "../modules/storefront/Portada";
-import { Logo } from "../modules/storefront/Logo";
-import { Estante, Remito } from "../modules/storefront/Vitrinas";
+import { BurstHero } from "../modules/storefront/BurstHero";
+import { SproutMark } from "../modules/storefront/SproutMark";
+import { ProductShowcase } from "../modules/storefront/ProductShowcase";
 import { fetchShowcases } from "../modules/storefront/api";
 import { productForShowcase, withFallback, type Showcases } from "../modules/storefront/showcase";
 import { env } from "../shared/config/env";
@@ -22,6 +22,9 @@ import {
   type PriceListFilters,
   type PublicProduct
 } from "../modules/storefront/priceList";
+
+/** El brote de la marca arriba del eslogan, como origen del estallido de productos. */
+const HERO_WITH_SPROUT = true;
 
 /**
  * Sitio público de la dietética. La portada presenta la marca; debajo, la lista de precios se
@@ -50,9 +53,11 @@ export function PublicPricesPage() {
   const whatsapp = whatsappHref(WHATSAPP_GREETING);
   // Las vitrinas muestran el precio y el stock de hoy del producto, si el local lo tiene cargado.
   const offerFor = (product: FeaturedProduct) => liveOffer(productForShowcase(products, product));
-  const status = updatedAt === null
-    ? (failed ? "Sin conexión con el local" : "Cargando precios…")
-    : `${updatedLabel(updatedAt, now)}${currentBranch && branches.length > 1 ? `, sucursal ${currentBranch.name}` : ""}`;
+  // El buscador de la cabecera escribe en el de la lista; al enviar, baja hasta ella.
+  const goToList = (event: FormEvent) => {
+    event.preventDefault();
+    document.getElementById("precios")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
   // «Ver en la lista»: deja la lista filtrada por ese producto, sin rubro ni filtro de stock.
   const seeInList = (product: FeaturedProduct) => setFilters({ ...EMPTY_PRICE_FILTERS, search: productForShowcase(products, product)?.name ?? product.name });
 
@@ -68,31 +73,35 @@ export function PublicPricesPage() {
 
         <header className="sitio__cabecera">
           <div className="sitio__ancho sitio__barra">
-            <a className="sitio__inicio" href="/" aria-label="Alverde, dietética natural">
-              <Logo />
-            </a>
             <nav className="sitio__nav" aria-label="Secciones">
               <a href="#productos">Destacados</a>
               <a href="#novedades">Novedades</a>
               <a href="#precios">Lista de precios</a>
               <a href="#contacto">Horarios y contacto</a>
             </nav>
-            <a className="sitio__atajo" href="#precios">Precios</a>
+            <a className="sitio__marca" href="/" aria-label="Alverde, dietética natural">
+              <SproutMark size={36} />
+              <span className="sitio__nombre">alverde</span>
+            </a>
+            <form className="sitio__busqueda" role="search" onSubmit={goToList}>
+              <label className="visualmente-oculto" htmlFor="sitio-busqueda">Buscar un producto</label>
+              <input id="sitio-busqueda" type="search" placeholder="¿Qué estás buscando?" value={filters.search}
+                onChange={(event) => setFilters({ ...filters, search: event.target.value })} />
+              <button type="submit" aria-label="Buscar en la lista de precios"><Icon name="search" /></button>
+            </form>
           </div>
         </header>
 
-        <Portada
-          title="Comer rico y sano, todos los días."
-          products={products}
-          categories={categories}
-          isLoading={isLoading}
-          search={filters.search}
-          onSearch={(search) => setFilters({ ...filters, search })}
-          onPickCategory={(category) => setFilters({ ...EMPTY_PRICE_FILTERS, category })}
-          status={status}
-          live={live}
-          whatsapp={whatsapp}
-        />
+        <BurstHero sprout={HERO_WITH_SPROUT} title="Comer rico y sano, todos los días.">
+          <p className="portada__bajada">
+            Mirá qué hay hoy en el local y a cuánto está. La lista sale de nuestra caja, así que
+            siempre está al día.
+          </p>
+          <div className="portada__acciones">
+            <a className="portada__accion" href="#precios">Ver la lista de precios</a>
+            <a className="portada__enlace" href={whatsapp} target="_blank" rel="noopener noreferrer">o escribinos por WhatsApp</a>
+          </div>
+        </BurstHero>
       </div>
 
       <main className="sitio__contenido">
@@ -101,7 +110,7 @@ export function PublicPricesPage() {
             <h2 className="sitio__subtitulo" id="destacados-titulo">Destacados</h2>
             <p className="sitio__nota">Lo que más sale del local.</p>
           </div>
-          <Estante label="Productos destacados" products={featured} offerFor={offerFor} offersLoading={isLoading} onSeeInList={seeInList} />
+          <ProductShowcase key={featured.map((p) => p.slug).join()} label="Productos destacados" products={featured} offerFor={offerFor} offersLoading={isLoading} onSeeInList={seeInList} />
         </section>
 
         <section className="sitio__ancho sitio__seccion" id="novedades" aria-labelledby="novedades-titulo">
@@ -109,7 +118,7 @@ export function PublicPricesPage() {
             <h2 className="sitio__subtitulo" id="novedades-titulo">Novedades</h2>
             <p className="sitio__nota">Lo último que entró.</p>
           </div>
-          <Remito label="Novedades" products={novelties} offerFor={offerFor} offersLoading={isLoading} onSeeInList={seeInList} />
+          <ProductShowcase key={novelties.map((p) => p.slug).join()} label="Novedades" tone="panel" products={novelties} offerFor={offerFor} offersLoading={isLoading} onSeeInList={seeInList} />
         </section>
 
         <section className="sitio__ancho sitio__seccion" id="precios" aria-labelledby="precios-titulo">
@@ -117,7 +126,9 @@ export function PublicPricesPage() {
             <h2 className="sitio__subtitulo" id="precios-titulo">Lista de precios</h2>
             <p className="sitio__estado" role="status">
               <span className={live ? "sitio__vivo" : "sitio__vivo sitio__vivo--sin"} aria-hidden="true" />
-              {status}
+              {updatedAt === null
+                ? (failed ? "Sin conexión con el local" : "Cargando precios…")
+                : `${updatedLabel(updatedAt, now)}${currentBranch && branches.length > 1 ? `, sucursal ${currentBranch.name}` : ""}`}
             </p>
           </div>
 
@@ -197,9 +208,7 @@ export function PublicPricesPage() {
         </section>
 
         <section className="sitio__ancho sitio__seccion" id="contacto" aria-labelledby="contacto-titulo">
-          <div className="sitio__encabezado">
-            <h2 className="sitio__subtitulo" id="contacto-titulo">Horarios y contacto</h2>
-          </div>
+          <h2 className="sitio__subtitulo" id="contacto-titulo">Horarios y contacto</h2>
           <div className="contacto">
             <div className="contacto__bloque">
               <h3 className="contacto__rotulo">Abrimos</h3>
@@ -234,7 +243,10 @@ export function PublicPricesPage() {
 
       <footer className="sitio__pie">
         <div className="sitio__ancho sitio__pie-fila">
-          <Logo size="grande" />
+          <div className="sitio__marca">
+            <SproutMark size={36} />
+            <span className="sitio__nombre">alverde</span>
+          </div>
           <p>
             Los precios pueden cambiar sin aviso. La disponibilidad es orientativa: consultá en el local
             o al <a href={telHref()}>{PHONE_DISPLAY}</a>.
@@ -249,6 +261,7 @@ export function PublicPricesPage() {
   );
 }
 
+/** Un producto en la lista: su nombre y, debajo, cada presentación con el precio a la derecha. */
 /** Anchos de los renglones del esqueleto: desparejos, como una lista de verdad. */
 const SKELETON_ROWS = [[62, 34], [48, 40], [71, 28], [55, 36]] as const;
 
@@ -278,7 +291,6 @@ function PriceListSkeleton() {
   );
 }
 
-/** Un producto en la lista: su nombre y, debajo, cada presentación con el precio a la derecha. */
 function PriceRows({ product, changed }: { product: PublicProduct; changed: ReadonlySet<string> }) {
   return (
     <li className="renglon">

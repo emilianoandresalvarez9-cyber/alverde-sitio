@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#ece3cc" />
+    <meta name="theme-color" content="#f1f3ed" />
     <title>Alverde · Dietética natural · Lista de precios</title>
     <meta name="description" content="Lista de precios y disponibilidad de la dietética Alverde, actualizada en vivo desde el local." />
   <script>
@@ -12,7 +12,7 @@
           var t = localStorage.getItem("alverde-tema");
           var valid = t === "midnight-bio" ? "midnight-bio" : "alverde-botanical";
           document.documentElement.setAttribute("data-theme", valid);
-          var c = {"alverde-botanical":"#ece3cc","midnight-bio":"#131a12"};
+          var c = {"alverde-botanical":"#f1f3ed","midnight-bio":"#111511"};
           var m = document.querySelector('meta[name="theme-color"]');
           if (m) m.setAttribute("content", c[valid]);
         } catch(e) {}
