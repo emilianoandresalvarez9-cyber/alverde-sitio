@@ -4,11 +4,11 @@ import { join } from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { PriceListState } from "../../src/modules/storefront/usePriceList";
 import { groupProducts } from "../../src/modules/storefront/priceList";
-import { BURST_ITEMS } from "../../src/modules/storefront/BurstHero";
+import { HERO_PHOTO } from "../../src/modules/storefront/PhotoHero";
 import { FEATURED_PRODUCTS, NEW_PRODUCTS, SHOWCASE_PRODUCTS } from "../../src/modules/storefront/shopInfo";
 
 /**
- * Sitio público: identidad propia (lima y brote) sin romper las reglas del sistema.
+ * Sitio público: identidad propia (lima, logo escrito a mano y foto de portada) sin romper las reglas del sistema.
  * La hoja tiene una paleta --sitio-* para los dos temas y fuera de ella no fija colores.
  */
 const root = process.cwd();
@@ -36,9 +36,9 @@ describe("src/styles/storefront.css", () => {
     const midnight = definedVars(read("src/styles/themes/midnight-bio.css"));
     const tokens = definedVars(read("src/styles/tokens.css"));
     const local = definedVars(sheet);
-    // Las del estallido (posición, tamaño y giro de cada foto) las pone BurstHero en línea.
-    const inline = new Set([...read("src/modules/storefront/BurstHero.tsx").matchAll(/"(--[a-z-]+)"[:,]/g)].map((m) => m[1]));
-    const missing = [...usedVars(sheet)].filter((v) => !local.has(v) && !inline.has(v) && !tokens.has(v) && !(botanical.has(v) && midnight.has(v)));
+    // --logo-semilla es opcional: el logo cae en el lima si nadie la define.
+    const optional = new Set(["--logo-semilla"]);
+    const missing = [...usedVars(sheet)].filter((v) => !local.has(v) && !optional.has(v) && !tokens.has(v) && !(botanical.has(v) && midnight.has(v)));
     expect(missing, `variables sin definir: ${missing.join(", ")}`).toEqual([]);
   });
 
@@ -47,11 +47,9 @@ describe("src/styles/storefront.css", () => {
     expect(reduced).toMatch(/\.sitio \*, \.sitio \*::after \{ animation:\s*none\s*!important/);
   });
 
-  it("el estallido termina en el lugar de cada producto: sin animación se ven igual", () => {
-    // La animación es `backwards` desde el centro; el estado normal de .estallido ya es el final.
-    expect(sheet).toMatch(/\.estallido \{[^}]*transform: translate\(var\(--tx\), var\(--ty\)\) rotate\(var\(--giro\)\);[^}]*animation: sitio-estalla [^;]* backwards;/);
-    expect(sheet).toMatch(/@keyframes sitio-estalla \{ from \{ opacity: 0; transform: translate\(0, 0\) scale\(0\.1\)/);
-    expect(sheet).not.toMatch(/sitio-estalla[^;}]*infinite/);
+  it("la portada pone la foto de fondo y en celular la baja como franja debajo del texto", () => {
+    expect(sheet).toMatch(/\.portada__foto \{[^}]*object-fit: cover;/);
+    expect(sheet).toMatch(/@media \(max-width: 820px\) \{[\s\S]*\.portada__foto \{[^}]*position: relative;[^}]*order: 2;/);
   });
 
   it("los títulos usan Fraunces, servida desde el propio sitio", () => {
@@ -84,12 +82,12 @@ const render = (patch: Partial<PriceListState>) => {
 const siteCss = stripComments(read("src/styles/storefront.css"));
 
 describe("Sitio público: página", () => {
-  it("muestra la marca con el brote, la portada animada y el acceso del personal", () => {
+  it("muestra el logo, la portada con su foto y el acceso del personal", () => {
     const html = render({ products: groupProducts(rows) });
-    expect(html).toContain('<span class="sitio__nombre">alverde</span>');
-    expect(html).toMatch(/<svg class="brote"/);
-    expect(html).toMatch(/<section class="portada portada--con-brote" aria-labelledby="sitio-titulo">/);
-    expect(html).toMatch(/<svg class="brote portada__brote" width="96"/);
+    expect(html.match(/<svg class="logo sitio__logo"/g)).toHaveLength(2);
+    expect(html.match(/<path class="logo__semilla"/g)).toHaveLength(2);
+    expect(html).toMatch(/<a class="sitio__marca" href="\/" aria-label="Alverde, dietética natural"><svg class="logo sitio__logo"[^>]*aria-hidden="true"/);
+    expect(html).toMatch(/<section class="portada portada--foto" aria-labelledby="sitio-titulo"><img class="portada__foto" src="\/portada\/portada-granos\.webp" alt=""/);
     expect(html).toMatch(/<h1 class="portada__titulo"[^>]*>Comer rico y sano, todos los días\.<\/h1>/);
     expect(html).toContain('<a href="https://alverdesystem.pages.dev/">Ingreso del personal</a>');
   });
@@ -214,65 +212,13 @@ describe("Sitio público: página", () => {
     expect(html.match(/class="vitrina__miniatura" aria-label="[^"]+" aria-current="true"/g)).toHaveLength(2);
   });
 
-  it("la portada trae las seis fotos del estallido, decorativas y con su archivo en public/portada", () => {
-    const html = render({});
-    const files = [...html.matchAll(/<img class="estallido__foto" src="\/portada\/([a-z-]+)\.webp" alt=""/g)].map((m) => m[1]!);
-    expect(files).toEqual(BURST_ITEMS.map((item) => item.file));
-    expect(files).toHaveLength(6);
-    for (const file of files) expect(existsSync(join(root, `public/portada/${file}.webp`)), file).toBe(true);
-    expect(html).toMatch(/<div class="portada__estallido" aria-hidden="true">/);
+  it("la foto de la portada está en public/portada", () => {
+    expect(existsSync(join(root, `public${HERO_PHOTO}`))).toBe(true);
   });
 
   it("las fotos de las vitrinas están cargadas", () => {
     for (const product of SHOWCASE_PRODUCTS) {
       expect(existsSync(join(root, `public/productos/${product.slug}.webp`)), product.slug).toBe(true);
     }
-  });
-
-  it("los productos son su foto real: no se arman caras que no existen", () => {
-    const html = render({});
-    expect(html).not.toMatch(/caja__|-lado\.webp/);
-    expect(html.match(/<img class="estallido__foto"/g)).toHaveLength(BURST_ITEMS.length);
-    expect(siteCss).not.toMatch(/rotateY|preserve-3d/);
-  });
-
-  it("cada producto tiene sombra de apoyo y se mueve con el puntero según su profundidad", () => {
-    const html = render({});
-    expect(html.match(/<span class="estallido__apoyo"><\/span>/g)).toHaveLength(BURST_ITEMS.length);
-    expect(new Set(BURST_ITEMS.map((item) => item.depth)).size).toBeGreaterThan(3);
-    expect(siteCss).toMatch(/\.estallido__mueve \{[^}]*translate: calc\(var\(--px, 0\) \* var\(--fondo\)/);
-  });
-
-  it("el brote dibuja nervaduras curvas; las secundarias sólo en tamaño grande", () => {
-    const html = render({});
-    const hero = html.slice(html.indexOf('class="brote portada__brote"'), html.indexOf("</svg>", html.indexOf('class="brote portada__brote"')));
-    const header = html.slice(html.indexOf('<svg class="brote"'), html.indexOf("</svg>", html.indexOf('<svg class="brote"')));
-    expect(hero.match(/class="brote__vena"/g)).toHaveLength(2);
-    expect(hero.match(/class="brote__vena brote__vena--central" d="M[\d. ]+C/g)).toHaveLength(2);
-    expect(header).not.toMatch(/class="brote__vena"/);
-    expect(header.match(/brote__vena--central/g)).toHaveLength(2);
-  });
-});
-
-describe("portada en pantallas chicas o bajas", () => {
-  const sheet = readFileSync("src/styles/storefront.css", "utf8");
-
-  it("reparte los productos en dos franjas, tres arriba y tres abajo del texto", () => {
-    expect(BURST_ITEMS.filter((item) => item.zone === "arriba")).toHaveLength(3);
-    expect(BURST_ITEMS.filter((item) => item.zone === "abajo")).toHaveLength(3);
-  });
-
-  it("ningún producto queda centrado fuera del ancho de la pantalla", () => {
-    for (const item of BURST_ITEMS) {
-      expect(item.zoneAt).toBeGreaterThanOrEqual(12);
-      expect(item.zoneAt).toBeLessThanOrEqual(88);
-    }
-  });
-
-  it("las franjas son filas propias de la grilla: el texto va en la del medio", () => {
-    expect(sheet).toMatch(/@media \(max-width: 1099px\), \(max-height: 719px\) \{[\s\S]*grid-template-rows: minmax\(var\(--zona\), 1fr\) auto minmax\(var\(--zona\), 1fr\)/);
-    expect(sheet).toMatch(/\.estallido--arriba \{ grid-row: 1;/);
-    expect(sheet).toMatch(/\.portada__texto \{ grid-row: 2;/);
-    expect(sheet).toMatch(/\.estallido--abajo \{ grid-row: 3;/);
   });
 });
