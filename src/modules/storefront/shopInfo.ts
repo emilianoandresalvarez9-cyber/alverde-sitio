@@ -43,6 +43,10 @@ export type FeaturedProduct = {
   story: string;
   /** Palabras para encontrarlo en la lista de precios y mostrar su precio y stock de hoy. */
   find: string;
+  /** Producto de la base, cuando la vitrina la eligió Administración: el precio se busca por id. */
+  productId?: string;
+  /** Foto subida desde Administración (Storage). Sin esto, la foto fija de /productos. */
+  photoUrl?: string;
 };
 
 /** Vitrina «Destacados»: lo que más sale del local. */
@@ -62,6 +66,6 @@ export const NEW_PRODUCTS: readonly FeaturedProduct[] = [
 /** Todos los productos con foto en una vitrina. */
 export const SHOWCASE_PRODUCTS: readonly FeaturedProduct[] = [...FEATURED_PRODUCTS, ...NEW_PRODUCTS];
 
-export function featuredPhotoSrc(product: Pick<FeaturedProduct, "slug">): string {
-  return `/productos/${product.slug}.webp`;
+export function featuredPhotoSrc(product: Pick<FeaturedProduct, "slug" | "photoUrl">): string {
+  return product.photoUrl ?? `/productos/${product.slug}.webp`;
 }

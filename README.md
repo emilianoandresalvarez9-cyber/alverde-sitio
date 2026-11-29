@@ -13,6 +13,7 @@ consultas de sólo lectura que el sistema publica para visitantes sin cuenta:
 |---|---|
 | `public_branches()` | Sucursales abiertas, con nombre y dirección |
 | `public_price_list(p_branch_id)` | Productos con precio y disponibilidad (disponible, últimas, sin stock) |
+| `public_showcase()` | Vitrinas Destacados y Novedades que arma Administración: producto, texto y foto |
 
 Ese es el contrato entre los dos proyectos. Está escrito en `src/shared/supabase/database.types.ts`.
 Si en el sistema cambia una columna de esas consultas, hay que cambiar ese archivo y
@@ -44,8 +45,9 @@ La build escribe `_headers` con las cabeceras de seguridad; Cloudflare las aplic
 
 ## Qué cambiar sin tocar el diseño
 
-- Horarios, teléfono y productos de las vitrinas: `src/modules/storefront/shopInfo.ts`.
-- Fotos: `public/productos/` (ver `LEEME.txt`) y `public/portada/`.
+- Vitrinas: se arman en el sistema, Administración → Vitrinas del sitio (producto, foto y texto). Mientras una vitrina esté vacía allá, el sitio muestra la de siempre de `src/modules/storefront/shopInfo.ts`.
+- Horarios y teléfono: `src/modules/storefront/shopInfo.ts`.
+- Fotos fijas: `public/productos/` (ver `LEEME.txt`) y `public/portada/`.
 
 ## De dónde viene
 

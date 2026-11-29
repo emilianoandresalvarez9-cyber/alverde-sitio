@@ -1,5 +1,6 @@
 import { getSupabase } from "../../shared/supabase/client";
 import { groupProducts, type PublicBranch, type PublicProduct } from "./priceList";
+import { toShowcases, type Showcases } from "./showcase";
 
 /** Sucursales abiertas (nombre y dirección). No necesita sesión. */
 export async function fetchPublicBranches(): Promise<PublicBranch[]> {
@@ -13,4 +14,11 @@ export async function fetchPublicPriceList(branchId: string | null): Promise<Pub
   const { data, error } = await getSupabase().rpc("public_price_list", branchId ? { p_branch_id: branchId } : {});
   if (error) throw error;
   return groupProducts(data ?? []);
+}
+
+/** Las vitrinas que armó Administración, con la URL de cada foto. No necesita sesión. */
+export async function fetchShowcases(supabaseUrl: string): Promise<Showcases> {
+  const { data, error } = await getSupabase().rpc("public_showcase");
+  if (error) throw error;
+  return toShowcases(data ?? [], supabaseUrl);
 }
