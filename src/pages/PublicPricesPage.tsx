@@ -110,7 +110,7 @@ export function PublicPricesPage() {
             <h2 className="sitio__subtitulo" id="destacados-titulo">Destacados</h2>
             <p className="sitio__nota">Lo que más sale del local.</p>
           </div>
-          <ProductShowcase label="Productos destacados" products={featured} offerFor={offerFor} offersLoading={isLoading} onSeeInList={seeInList} />
+          <ProductShowcase key={featured.map((p) => p.slug).join()} label="Productos destacados" products={featured} offerFor={offerFor} offersLoading={isLoading} onSeeInList={seeInList} />
         </section>
 
         <section className="sitio__ancho sitio__seccion" id="novedades" aria-labelledby="novedades-titulo">
@@ -118,7 +118,7 @@ export function PublicPricesPage() {
             <h2 className="sitio__subtitulo" id="novedades-titulo">Novedades</h2>
             <p className="sitio__nota">Lo último que entró.</p>
           </div>
-          <ProductShowcase label="Novedades" tone="panel" products={novelties} offerFor={offerFor} offersLoading={isLoading} onSeeInList={seeInList} />
+          <ProductShowcase key={novelties.map((p) => p.slug).join()} label="Novedades" tone="panel" products={novelties} offerFor={offerFor} offersLoading={isLoading} onSeeInList={seeInList} />
         </section>
 
         <section className="sitio__ancho sitio__seccion" id="precios" aria-labelledby="precios-titulo">
