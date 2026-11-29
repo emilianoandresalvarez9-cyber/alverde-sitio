@@ -2,8 +2,8 @@ import { type FormEvent, useEffect, useState } from "react";
 import { EmptyState, Icon, Message, SelectField, TextField } from "../shared/ui";
 import { ThemeToggle } from "../shared/theme/ThemeToggle";
 import { usePriceList } from "../modules/storefront/usePriceList";
-import { BurstHero } from "../modules/storefront/BurstHero";
-import { SproutMark } from "../modules/storefront/SproutMark";
+import { PhotoHero } from "../modules/storefront/PhotoHero";
+import { AlverdeLogo } from "../modules/storefront/AlverdeLogo";
 import { ProductShowcase } from "../modules/storefront/ProductShowcase";
 import { fetchShowcases } from "../modules/storefront/api";
 import { productForShowcase, withFallback, type Showcases } from "../modules/storefront/showcase";
@@ -22,9 +22,6 @@ import {
   type PriceListFilters,
   type PublicProduct
 } from "../modules/storefront/priceList";
-
-/** El brote de la marca arriba del eslogan, como origen del estallido de productos. */
-const HERO_WITH_SPROUT = true;
 
 /**
  * Sitio público de la dietética. La portada presenta la marca; debajo, la lista de precios se
@@ -80,8 +77,7 @@ export function PublicPricesPage() {
               <a href="#contacto">Horarios y contacto</a>
             </nav>
             <a className="sitio__marca" href="/" aria-label="Alverde, dietética natural">
-              <SproutMark size={36} />
-              <span className="sitio__nombre">alverde</span>
+              <AlverdeLogo className="sitio__logo" />
             </a>
             <form className="sitio__busqueda" role="search" onSubmit={goToList}>
               <label className="visualmente-oculto" htmlFor="sitio-busqueda">Buscar un producto</label>
@@ -92,7 +88,7 @@ export function PublicPricesPage() {
           </div>
         </header>
 
-        <BurstHero sprout={HERO_WITH_SPROUT} title="Comer rico y sano, todos los días.">
+        <PhotoHero title="Comer rico y sano, todos los días.">
           <p className="portada__bajada">
             Mirá qué hay hoy en el local y a cuánto está. La lista sale de nuestra caja, así que
             siempre está al día.
@@ -101,7 +97,7 @@ export function PublicPricesPage() {
             <a className="portada__accion" href="#precios">Ver la lista de precios</a>
             <a className="portada__enlace" href={whatsapp} target="_blank" rel="noopener noreferrer">o escribinos por WhatsApp</a>
           </div>
-        </BurstHero>
+        </PhotoHero>
       </div>
 
       <main className="sitio__contenido">
@@ -244,8 +240,7 @@ export function PublicPricesPage() {
       <footer className="sitio__pie">
         <div className="sitio__ancho sitio__pie-fila">
           <div className="sitio__marca">
-            <SproutMark size={36} />
-            <span className="sitio__nombre">alverde</span>
+            <AlverdeLogo className="sitio__logo" title="alverde" />
           </div>
           <p>
             Los precios pueden cambiar sin aviso. La disponibilidad es orientativa: consultá en el local

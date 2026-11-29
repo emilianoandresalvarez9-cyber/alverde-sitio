@@ -1,6 +1,6 @@
 /*
  * Sitio público de Alverde (precios en vivo). Identidad propia sobre el sistema de diseño:
- * lima #e1ff82 con verde bosque, y el brote como figura de la marca. La lista reutiliza .carta,
+ * lima #e1ff82 con verde bosque, el logo escrito a mano y la foto de la portada. La lista reutiliza .carta,
  * los campos de formulario, .mensaje y .vacio de design-system.css.
  *
  * Regla de esta hoja (tests/theme/storefront.test.ts): los colores sueltos viven SÓLO en la
@@ -22,6 +22,7 @@
 /* ---------- Paleta ---------- */
 .sitio {
   --sitio-lima: #e1ff82;
+  --sitio-foto-fondo: #ebf3c4;
   --sitio-bosque: #173522;
   --sitio-hoja: #2f7d3b;
   --sitio-hoja-clara: #63b84a;
@@ -112,18 +113,13 @@
 .sitio__encabezado { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: var(--esp-s) var(--esp-m); }
 .sitio__subtitulo { margin: 0; font: 500 clamp(30px, 3.8vw, 48px)/1.05 var(--sitio-titulos); font-variation-settings: var(--sitio-suave); letter-spacing: -0.025em; }
 
-/* ---------- Brote de la marca ---------- */
-.brote { flex: none; overflow: visible; shape-rendering: geometricPrecision; }
-.brote__tierra { fill: var(--sitio-tierra); }
-.brote__tierra-sombra { fill: var(--sitio-tierra-sombra); }
-.brote__piedra { fill: var(--sitio-tierra-luz); }
-.brote__tallo { fill: var(--sitio-hoja); }
-.brote__luz { fill: var(--sitio-hoja-clara); }
-.brote__sombra { fill: var(--sitio-hoja); }
-.brote__vena { fill: none; stroke: var(--sitio-vena); stroke-width: 0.9; stroke-linecap: round; }
-.brote__vena--central { stroke-width: 1.5; }
-.brote__hoja { transform-box: view-box; transform-origin: 48px 48px; }
-.sitio__marca:hover .brote__hoja { animation: sitio-saludo 700ms var(--mov-curva); }
+/* ---------- Logo: «alverde» escrito a mano, con la semilla como sol ---------- */
+.logo { display: block; width: auto; height: 34px; overflow: visible; }
+.logo__letra { fill: currentColor; }
+.logo__semilla { fill: var(--logo-semilla, var(--sitio-lima)); }
+/* Sobre la barra y el pie, que son oscuros, la letra va en crema y la semilla en lima. */
+.sitio__barra .logo { height: 34px; color: var(--sitio-crema); }
+.sitio__pie .logo { height: 44px; color: var(--sitio-crema); }
 
 /* ---------- Portada a pantalla completa ---------- */
 .sitio__entrada { position: relative; display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; background: var(--sitio-panel); color: var(--sitio-panel-tinta); overflow: hidden; }
@@ -141,34 +137,18 @@
 .portada__texto > :nth-child(2) { animation-delay: 80ms; }
 .portada__texto > :nth-child(3) { animation-delay: 160ms; }
 .portada__texto > :nth-child(4) { animation-delay: 240ms; }
-.portada__texto > .portada__brote { margin-bottom: calc(var(--esp-m) * -1); transform-origin: 50% 100%; animation: sitio-brota 800ms cubic-bezier(0.3, 1.4, 0.5, 1) backwards; }
 
-/* Estallido: cada producto sale del centro hasta su lugar y queda flotando. */
-.portada__estallido { position: absolute; inset: 0; pointer-events: none; }
-.estallido {
-  --tx: var(--x); --ty: var(--y); --w: var(--ancho);
-  --espera: calc(var(--salida, 250ms) + var(--orden) * 70ms);
-  position: absolute; left: 50%; top: 50%; width: max(var(--w), 64px); margin: 0;
-  translate: -50% -50%;
-  transform: translate(var(--tx), var(--ty)) rotate(var(--giro));
-  animation: sitio-estalla 1200ms cubic-bezier(0.16, 1.15, 0.3, 1) var(--espera) backwards;
+/* Portada con foto: la mesa de alimentos sobre lima ocupa toda la entrada, detrás de la barra;
+   el eslogan va en el centro, donde la foto deja aire. */
+.sitio__entrada:has(.portada--foto) {
+  /* La foto es clara en los dos temas: la portada mantiene la tinta oscura también de noche. */
+  --sitio-panel-tinta: var(--sitio-bosque); --sitio-accion: var(--sitio-bosque); --sitio-accion-tinta: var(--sitio-lima);
+  --sitio-linea-barra: var(--sitio-linea-pie);
+  background: var(--sitio-foto-fondo); color: var(--sitio-panel-tinta);
 }
-.portada--con-brote .estallido { --salida: 650ms; }
-
-/* Paralaje: lo que está más cerca (--fondo alto) se corre más con el puntero. */
-.estallido__mueve {
-  position: relative; display: block;
-  translate: calc(var(--px, 0) * var(--fondo) * -1px) calc(var(--py, 0) * var(--fondo) * -0.7px);
-  transition: translate 500ms cubic-bezier(0.2, 0.7, 0.2, 1);
-  animation: sitio-deriva 6s ease-in-out calc(var(--orden) * -900ms) infinite alternate;
-}
-.estallido:nth-child(even) .estallido__mueve { animation-duration: 7.5s; }
-
-/* Sombra de apoyo: una mancha blanda debajo, que separa el producto del fondo. */
-.estallido__apoyo { position: absolute; left: 6%; right: 6%; bottom: -9%; height: 16%; border-radius: 50%; background: var(--sitio-sombra-producto); filter: blur(14px); transform: translateY(40%) scaleX(1.05); }
-
-/* La foto real, con sombra de contacto (pegada al borde) y sombra lejana. */
-.estallido__foto { position: relative; display: block; width: 100%; height: auto; filter: drop-shadow(0 3px 3px var(--sitio-sombra-contacto)) drop-shadow(0 16px 18px var(--sitio-sombra-producto)); }
+.portada--foto { position: static; }
+.portada__foto { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; pointer-events: none; user-select: none; animation: sitio-aparece 900ms ease-out backwards; }
+.portada--foto .portada__texto { padding: var(--esp-l) var(--esp-m); }
 
 /* ---------- Lista de precios ----------
  * Se lee como la lista de un local: por rubro, el producto, y cada presentación con una línea
@@ -304,56 +284,22 @@
 .sitio__pie-enlaces button { color: var(--sitio-pie-suave); }
 
 /* ---------- Movimiento ---------- */
-@keyframes sitio-saludo { 40% { rotate: -9deg; } 70% { rotate: 6deg; } }
-@keyframes sitio-estalla { from { opacity: 0; transform: translate(0, 0) scale(0.1) rotate(0deg); } 25% { opacity: 1; } }
-@keyframes sitio-estalla-franja { from { opacity: 0; transform: translate(calc((50 - var(--zx)) * 1vw), var(--desde)) scale(0.1) rotate(0deg); } 25% { opacity: 1; } }
-@keyframes sitio-deriva { from { transform: translateY(-6px) rotate(-1.5deg); } to { transform: translateY(8px) rotate(1.5deg); } }
-@keyframes sitio-brota { from { opacity: 0; transform: scale(0); } }
+@keyframes sitio-aparece { from { opacity: 0; } }
 @keyframes sitio-entra { from { opacity: 0; translate: 0 26px; } to { opacity: 1; translate: 0 0; } }
 @keyframes sitio-respira { from { translate: 0 2px; } to { translate: 0 -4px; } }
 @keyframes sitio-pulso { from { opacity: 0.7; transform: scale(1); } to { opacity: 0; transform: scale(2.8); } }
 @keyframes sitio-carta { from { opacity: 0; translate: 0 14px; } }
 @keyframes sitio-destello { 0%, 35% { background-color: var(--sitio-destello); } 100% { background-color: transparent; } }
 
-/* Celular, tablet y ventanas bajas: los productos no se reparten por toda la pantalla, porque
-   terminaban encima del eslogan y de los botones. Van en dos franjas, arriba y abajo del texto;
-   si no hay alto suficiente la portada crece, pero nada se pisa. */
-@media (max-width: 1099px), (max-height: 719px) {
-  .portada {
-    --zona: clamp(104px, 21vh, 230px);
-    grid-template-columns: 100%;
-    grid-template-rows: minmax(var(--zona), 1fr) auto minmax(var(--zona), 1fr);
-    row-gap: var(--esp-m);
-    padding: var(--esp-m) var(--esp-m) var(--esp-xl);
-  }
-  .portada__estallido { display: contents; }
-  .portada__texto { grid-row: 2; grid-column: 1; }
-  .estallido {
-    grid-column: 1; justify-self: start; align-self: center;
-    position: relative; left: auto; top: auto;
-    width: auto; height: calc(var(--zona) * var(--zalto));
-    margin-left: calc(var(--zx) * 1%);
-    translate: -50% 0;
-    transform: rotate(var(--giro));
-    animation-name: sitio-estalla-franja;
-  }
-  .estallido--arriba { grid-row: 1; --desde: 30vh; }
-  .estallido--abajo { grid-row: 3; --desde: -30vh; }
-  .estallido__mueve { height: 100%; }
-  .estallido__foto { width: auto; height: 100%; }
-}
-
 /* Ventanas bajas (celular acostado, notebook chica): todo se achica con el alto para que el
    eslogan y el botón entren en la primera pantalla. */
 @media (max-height: 719px) {
-  .portada { --zona: clamp(60px, 18vh, 150px); row-gap: var(--esp-s); padding-block: var(--esp-s) var(--esp-m); }
+  .portada { padding-block: var(--esp-s) var(--esp-m); }
   .portada__texto { gap: var(--esp-m); }
   .portada__titulo { font-size: min(var(--sitio-display), 8vh); }
   .portada__bajada { font-size: var(--texto-m); }
-  .portada__texto > .portada__brote { width: 12vh; height: 12vh; margin-bottom: calc(var(--esp-s) * -1); }
 }
 @media (max-height: 479px) {
-  .portada__texto > .portada__brote { display: none; }
   .portada__accion { min-height: 44px; }
 }
 
@@ -369,6 +315,12 @@
   .vitrina__flecha { width: 44px; height: 44px; }
   .vitrina__controles { gap: var(--esp-s); }
   .sitio__contenido { gap: var(--esp-xl); }
+  /* En celular la foto no entra de fondo (el centro vacío quedaría solo): va como franja debajo
+     del texto, mostrando la avena, las almendras y los orejones. */
+  .sitio__entrada:has(.portada--foto) { min-height: 0; }
+  .portada--foto { display: flex; flex-direction: column; align-items: stretch; padding: 0; }
+  .portada--foto .portada__texto { padding: var(--esp-xl) var(--esp-m) var(--esp-l); align-self: center; }
+  .portada__foto { position: relative; inset: auto; height: clamp(220px, 70vw, 340px); object-position: 0% 50%; order: 2; margin-top: auto; }
 }
 
 /* Los enlaces a una sección (cabecera, portada, vitrinas) bajan deslizando, no de un salto. */
