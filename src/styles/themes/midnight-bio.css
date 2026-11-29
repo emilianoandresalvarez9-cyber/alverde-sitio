@@ -1,0 +1,42 @@
+/*
+ * Alverde · tema "Midnight Bio Precision" (oscuro: lima suave sobre verde casi negro)
+ * ---------------------------------------------------------------------------------
+ * Valores del paquete de Claude Design (tokens.json, 10/10/2026). Mismos nombres
+ * que alverde-botanical.css (tests/theme/themeTokens.test.ts).
+ *
+ * Reglas del sistema (ver decisiones del paquete):
+ *   · Sin glow ni sombras de color: la lima desaturada ya es lo más luminoso de la pantalla.
+ *   · Nada de blanco puro sobre negro puro: la tinta es gris verdoso (#d6dccf, 13:1).
+ *   · --foco-anillo es un COLOR, para outline: 2px solid.
+ */
+
+[data-theme="midnight-bio"] {
+  --color-fondo: #111511;
+  --color-tinta: #d6dccf;
+  --color-tinta-suave: #a9b1a2;
+  --color-tinta-apagada: #8b9485;
+  --color-acento: #a8cc80;
+  --color-acento-tinta: #142011;
+  --color-exito: #86d2c8;
+  --color-aviso: #e0b45a;
+  --color-error: #e97a89;
+  --color-error-fuerte: #f4b0ba;
+  --color-linea: #283028;
+  --color-hover: #ffffff0d;
+
+  --glass-fondo: #181d18e6;
+  --glass-borde: #ffffff17;
+  --glass-sombra: 0 1px 0 #0000004d, 0 8px 24px -12px #000000b3;
+
+  --carta-fondo: #181d18;
+  --carta-borde: #262d26;
+  --carta-sombra: 0 1px 2px #00000040;
+  --carta-hover-sombra: 0 2px 4px #00000040, 0 8px 20px -6px #00000080;
+
+  --input-fondo: #0d110d;
+  --input-borde: #656f61;
+  --foco-anillo: #a8cc80;
+
+  --boton-secundario-fondo: #232a23;
+  --boton-sombra: 0 1px 2px #00000059;
+}

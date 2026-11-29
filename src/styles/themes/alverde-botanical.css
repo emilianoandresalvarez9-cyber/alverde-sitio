@@ -1,0 +1,46 @@
+/*
+ * Alverde · tema "Botanical Living" (claro: verde bosque sobre blanco hueso)
+ * ------------------------------------------------------------------------
+ * Valores del paquete de Claude Design (tokens.json, 10/10/2026). Es el tema
+ * PREDETERMINADO: también aplica sobre :root, así la página se ve bien aunque
+ * falte el atributo data-theme. Los dos temas definen EXACTAMENTE los mismos nombres
+ * (tests/theme/themeTokens.test.ts).
+ *
+ * Reglas del sistema (ver decisiones del paquete):
+ *   · Un solo acento por pantalla: --color-acento es la acción principal y el estado activo.
+ *   · Fondo casi neutro, sin gradientes ambientales: el verde queda para la marca y el acento.
+ *   · Sobre el acento o --color-error-fuerte, la tinta es --color-acento-tinta.
+ *   · --foco-anillo es un COLOR, para outline: 2px solid.
+ */
+
+:root,
+[data-theme="alverde-botanical"] {
+  --color-fondo: #f1f3ed;
+  --color-tinta: #1b2318;
+  --color-tinta-suave: #465042;
+  --color-tinta-apagada: #5f6a5a;
+  --color-acento: #2c6620;
+  --color-acento-tinta: #f7faf3;
+  --color-exito: #0e6472;
+  --color-aviso: #7f5c00;
+  --color-error: #b4234a;
+  --color-error-fuerte: #8e1b3a;
+  --color-linea: #dde2d6;
+  --color-hover: #1b23180d;
+
+  --glass-fondo: #fbfcf9e6;
+  --glass-borde: #1b231817;
+  --glass-sombra: 0 1px 0 #1b23180d, 0 8px 24px -12px #1b231829;
+
+  --carta-fondo: #fbfcf9;
+  --carta-borde: #dfe4d8;
+  --carta-sombra: 0 1px 2px #1b23180f;
+  --carta-hover-sombra: 0 2px 4px #1b23180f, 0 8px 20px -6px #1b231824;
+
+  --input-fondo: #ffffff;
+  --input-borde: #7f8977;
+  --foco-anillo: #2c6620;
+
+  --boton-secundario-fondo: #e7ebe2;
+  --boton-sombra: 0 1px 2px #1b231829;
+}

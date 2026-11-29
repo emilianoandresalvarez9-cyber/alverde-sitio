@@ -1,0 +1,43 @@
+/*
+ * Alverde · tokens que no cambian con el tema (RNF-06 a RNF-09)
+ * ------------------------------------------------------------
+ * Valores del paquete de Claude Design (tokens.json). Los colores, superficies y
+ * sombras de cada tema viven en themes/alverde-botanical.css y themes/midnight-bio.css,
+ * con los mismos nombres en los dos. Si falta un token, se agrega acá o en los dos
+ * temas, no se escribe un valor suelto en un componente.
+ */
+
+:root {
+  /* ---- Espacio: cinco pasos ---- */
+  --esp-xs: 4px;
+  --esp-s: 8px;
+  --esp-m: 16px;
+  --esp-l: 24px;
+  --esp-xl: 32px;
+
+  /* ---- Radios: un campo y un botón en la misma fila son un par ---- */
+  --radio-control: 8px;
+  --radio-boton: 8px;
+  --radio-carta: 12px;
+
+  /* ---- Texto: cinco tamaños + la cifra del TOTAL de la caja ---- */
+  --texto-xs: 12px;
+  --texto-s: 14px;
+  --texto-m: 16px;
+  --texto-l: 20px;
+  --texto-titulo: 24px;
+  --texto-cifra: 48px;
+
+  /* ---- Fuentes (autoalojadas en fonts.css) ---- */
+  --fuente: Manrope, "Segoe UI", system-ui, sans-serif;
+  --fuente-titulos: "Plus Jakarta Sans", Manrope, "Segoe UI", system-ui, sans-serif;
+  --fuente-datos: "JetBrains Mono", Consolas, ui-monospace, monospace;
+
+  /* ---- Vidrio: sólo la cabecera y el modal ---- */
+  --glass-blur: 12px;
+
+  /* ---- Movimiento ---- */
+  --mov-rapido: 150ms;
+  --mov-normal: 220ms;
+  --mov-curva: cubic-bezier(0.2, 0, 0, 1);
+}

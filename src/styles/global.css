@@ -1,0 +1,13 @@
+/*
+ * Alverde · hoja global (RNF-06 a RNF-09)
+ * ---------------------------------------
+ * Orden: fuentes → tokens → temas → sistema de diseño (design-system.css).
+ * Todas las páginas usan las clases del sistema; los ajustes propios de cada una van
+ * en su hoja (pos.css, catalog.css, stock.css, customers.css, admin.css), sólo con tokens.
+ */
+
+@import "./fonts.css";
+@import "./tokens.css";
+@import "./themes/alverde-botanical.css";
+@import "./themes/midnight-bio.css";
+@import "./design-system.css";
