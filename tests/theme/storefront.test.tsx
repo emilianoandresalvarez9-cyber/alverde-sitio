@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { PriceListState } from "../../src/modules/storefront/usePriceList";
 import { groupProducts } from "../../src/modules/storefront/priceList";
-import { HERO_PHOTO } from "../../src/modules/storefront/PhotoHero";
+import { HERO_PHOTO, HERO_PHOTO_SMALL } from "../../src/modules/storefront/PhotoHero";
 import { FEATURED_PRODUCTS, NEW_PRODUCTS, SHOWCASE_PRODUCTS } from "../../src/modules/storefront/shopInfo";
 
 /**
@@ -214,6 +214,7 @@ describe("Sitio público: página", () => {
 
   it("la foto de la portada está en public/portada", () => {
     expect(existsSync(join(root, `public${HERO_PHOTO}`))).toBe(true);
+    expect(existsSync(join(root, `public${HERO_PHOTO_SMALL}`))).toBe(true);
   });
 
   it("las fotos de las vitrinas están cargadas", () => {
