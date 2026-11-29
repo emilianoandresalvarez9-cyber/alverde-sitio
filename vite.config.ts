@@ -64,9 +64,33 @@ export function securityHeaders(): Plugin {
   };
 }
 
-export default defineConfig({
+/** Dirección pública del sitio, para las vistas previas de WhatsApp y redes (og:url, og:image). */
+export const DEFAULT_SITIO_URL = "https://alverde-sitio.pages.dev";
+
+/**
+ * Escribe la dirección del sitio en index.html (%SITIO_URL%). Las vistas previas de WhatsApp,
+ * Facebook e Instagram sólo leen imágenes con la dirección completa. Si el sitio pasa a un
+ * dominio propio, se cambia con la variable VITE_SITIO_URL sin tocar el código.
+ */
+export function siteUrl(): Plugin {
+  let url = DEFAULT_SITIO_URL;
+  return {
+    name: "alverde-site-url",
+    configResolved(config) {
+      const value = config.env.VITE_SITIO_URL;
+      if (typeof value === "string" && /^https:\/\/[^\s"<>]+$/.test(value.trim())) url = value.trim().replace(/\/+$/, "");
+    },
+    transformIndexHtml(html) {
+      return html.replaceAll("%SITIO_URL%", url);
+    }
+  };
+}
+
+export default defineConfig(({ isSsrBuild }) => ({
+  // La build del servidor (scripts/prerender.mjs) sólo arma el HTML: no copia public/.
+  build: { copyPublicDir: !isSsrBuild },
   test: {
     exclude: ["**/node_modules/**", "**/dist/**"]
   },
-  plugins: [react(), noSecretKeysInBundle(), securityHeaders()]
-});
+  plugins: [react(), siteUrl(), noSecretKeysInBundle(), securityHeaders()]
+}));

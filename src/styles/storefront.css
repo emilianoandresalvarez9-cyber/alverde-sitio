@@ -106,6 +106,9 @@
 .sitio__busqueda button { display: grid; place-items: center; width: 40px; height: 40px; border: 0; background: transparent; color: inherit; cursor: pointer; }
 .sitio__busqueda:focus-within { border-bottom-color: currentColor; }
 .sitio__busqueda button:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; border-radius: 8px; }
+/* «Saltar a la lista»: el primer Tab de la página. Invisible hasta que recibe el foco. */
+.sitio__saltar { position: absolute; top: var(--esp-s); left: var(--esp-s); z-index: 10; padding: var(--esp-s) var(--esp-m); border-radius: 8px; background: var(--sitio-bosque); color: var(--sitio-lima); font: 700 var(--texto-m)/1.3 var(--fuente); text-decoration: none; translate: 0 -200%; }
+.sitio__saltar:focus-visible { translate: 0 0; outline: 2px solid var(--sitio-lima); outline-offset: 2px; }
 .sitio__marca { display: inline-flex; align-items: center; gap: var(--esp-s); color: inherit; text-decoration: none; }
 .sitio__nombre { font: 600 var(--texto-titulo)/1 var(--sitio-titulos); font-variation-settings: var(--sitio-suave); letter-spacing: -0.03em; }
 .sitio__contenido { flex: 1; display: flex; flex-direction: column; gap: calc(var(--esp-xl) * 2); padding-bottom: calc(var(--esp-xl) * 2); }
@@ -147,7 +150,7 @@
   background: var(--sitio-foto-fondo); color: var(--sitio-panel-tinta);
 }
 .portada--foto { position: static; }
-.portada__foto { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; pointer-events: none; user-select: none; animation: sitio-aparece 900ms ease-out backwards; }
+.portada__foto { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; pointer-events: none; user-select: none; }
 .portada--foto .portada__texto { padding: var(--esp-l) var(--esp-m); }
 
 /* ---------- Lista de precios ----------
@@ -160,6 +163,14 @@
 .sitio__vivo--sin { background: var(--color-tinta-apagada); }
 .sitio__vivo--sin::after { animation: none; }
 
+/* Buscador, sucursal, stock y rubros quedan pegados arriba mientras se recorre la lista: con
+   cien productos, volver hasta arriba para cambiar de rubro era lo más molesto en el celular.
+   El fondo se estira a los costados (sombra + recorte) para que la lista no asome por los lados. */
+.lista-ancla { height: 0; margin-bottom: calc(var(--esp-m) * -1); scroll-margin-top: var(--esp-s); }
+.lista-filtros { position: sticky; top: 0; z-index: 3; display: flex; flex-direction: column; gap: var(--esp-m); padding-block: var(--esp-s) 0; background: var(--color-fondo); box-shadow: 0 0 0 100vmax var(--color-fondo); clip-path: inset(0 -100vmax); }
+.lista-pie { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--esp-xs) var(--esp-m); }
+.lista-pie__todo { padding: 0; border: 0; background: none; color: var(--color-tinta); font: 600 var(--texto-s)/20px var(--fuente); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.lista-pie__todo:focus-visible { outline: 2px solid var(--sitio-hoja); outline-offset: 3px; }
 .lista-barra { display: flex; flex-wrap: wrap; align-items: center; gap: var(--esp-m) var(--esp-l); }
 .lista-barra > :first-child { flex: 1 1 320px; }
 .lista-barra__stock { display: inline-flex; align-items: center; gap: var(--esp-s); font: 500 var(--texto-m)/1.3 var(--fuente); cursor: pointer; }
@@ -280,11 +291,12 @@
 .sitio__pie .sitio__marca { color: var(--sitio-pie-tinta); }
 .sitio__pie p { flex: 1 1 320px; margin: 0; font: 400 var(--texto-s)/20px var(--fuente); }
 .sitio__pie a { color: var(--sitio-pie-tinta); font: 600 var(--texto-s)/20px var(--fuente); }
-.sitio__pie-enlaces { display: flex; align-items: center; gap: var(--esp-l); }
+/* El teléfono no se parte en dos renglones. */
+.sitio__pie p a { white-space: nowrap; }
+.sitio__pie-enlaces { display: flex; flex-wrap: wrap; align-items: center; gap: var(--esp-s) var(--esp-l); }
 .sitio__pie-enlaces button { color: var(--sitio-pie-suave); }
 
 /* ---------- Movimiento ---------- */
-@keyframes sitio-aparece { from { opacity: 0; } }
 @keyframes sitio-entra { from { opacity: 0; translate: 0 26px; } to { opacity: 1; translate: 0 0; } }
 @keyframes sitio-respira { from { translate: 0 2px; } to { translate: 0 -4px; } }
 @keyframes sitio-pulso { from { opacity: 0.7; transform: scale(1); } to { opacity: 0; transform: scale(2.8); } }
@@ -315,6 +327,13 @@
   .vitrina__flecha { width: 44px; height: 44px; }
   .vitrina__controles { gap: var(--esp-s); }
   .sitio__contenido { gap: var(--esp-xl); }
+  /* En el celular sólo los rubros quedan pegados arriba, en una fila que se desliza de costado:
+     el buscador y la sucursal juntos taparían media pantalla. */
+  .lista-filtros { display: contents; }
+  .rubros { position: sticky; top: 0; z-index: 3; flex-wrap: nowrap; gap: var(--esp-l); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; padding-top: var(--esp-xs); background: var(--color-fondo); box-shadow: 0 0 0 100vmax var(--color-fondo); clip-path: inset(0 -100vmax); }
+  .rubros::-webkit-scrollbar { display: none; }
+  .rubros { padding-bottom: 0; }
+  .rubro { flex: none; margin-bottom: 0; white-space: nowrap; }
   /* En celular la foto no entra de fondo (el centro vacío quedaría solo): va como franja debajo
      del texto, mostrando la avena, las almendras y los orejones. */
   .sitio__entrada:has(.portada--foto) { min-height: 0; }

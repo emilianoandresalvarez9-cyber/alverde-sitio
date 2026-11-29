@@ -1,4 +1,4 @@
-import { type FormEvent, useEffect, useState } from "react";
+import { type FormEvent, useEffect, useRef, useState } from "react";
 import { EmptyState, Icon, Message, SelectField, TextField } from "../shared/ui";
 import { ThemeToggle } from "../shared/theme/ThemeToggle";
 import { usePriceList } from "../modules/storefront/usePriceList";
@@ -30,7 +30,20 @@ import {
  */
 export function PublicPricesPage() {
   const { products, branches, branchId, setBranchId, isLoading, failed, updatedAt, now, changed } = usePriceList();
-  const [filters, setFilters] = useState<PriceListFilters>(EMPTY_PRICE_FILTERS);
+  const [filters, setFiltersState] = useState<PriceListFilters>(EMPTY_PRICE_FILTERS);
+  // Marca dónde empiezan los filtros (que después se quedan pegados arriba al bajar).
+  const listTop = useRef<HTMLDivElement>(null);
+  /**
+   * Cambia los filtros y, si el visitante estaba más abajo, en medio de la lista, la sube hasta
+   * el principio: si no, el resultado nuevo (más corto) queda arriba, fuera de la pantalla.
+   */
+  const setFilters = (next: PriceListFilters) => {
+    setFiltersState(next);
+    const top = listTop.current?.getBoundingClientRect().top;
+    if (top !== undefined && top < 0) listTop.current?.scrollIntoView({ block: "start" });
+  };
+  const filtering = filters.search.trim() !== "" || filters.category !== "" || filters.onlyAvailable;
+  const clearFilters = () => setFilters(EMPTY_PRICE_FILTERS);
   // Las vitrinas que armó Administración; si no armó ninguna o falla la consulta, las de siempre.
   const [showcases, setShowcases] = useState<Showcases | null>(null);
   useEffect(() => {
@@ -50,16 +63,19 @@ export function PublicPricesPage() {
   const whatsapp = whatsappHref(WHATSAPP_GREETING);
   // Las vitrinas muestran el precio y el stock de hoy del producto, si el local lo tiene cargado.
   const offerFor = (product: FeaturedProduct) => liveOffer(productForShowcase(products, product));
-  // El buscador de la cabecera escribe en el de la lista; al enviar, baja hasta ella.
+  // El buscador de la cabecera escribe en el de la lista (y busca en todos los rubros); al
+  // enviar, baja hasta ella y el cursor pasa al buscador de la lista, que es el que queda a la vista.
   const goToList = (event: FormEvent) => {
     event.preventDefault();
     document.getElementById("precios")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    document.getElementById(LIST_SEARCH_ID)?.focus({ preventScroll: true });
   };
   // «Ver en la lista»: deja la lista filtrada por ese producto, sin rubro ni filtro de stock.
   const seeInList = (product: FeaturedProduct) => setFilters({ ...EMPTY_PRICE_FILTERS, search: productForShowcase(products, product)?.name ?? product.name });
 
   return (
     <div className="sitio">
+      <a className="sitio__saltar" href="#precios">Saltar a la lista de precios</a>
       <div className="sitio__entrada">
         <div className="sitio__aviso">
           <div className="sitio__ancho sitio__aviso-fila">
@@ -82,7 +98,7 @@ export function PublicPricesPage() {
             <form className="sitio__busqueda" role="search" onSubmit={goToList}>
               <label className="visualmente-oculto" htmlFor="sitio-busqueda">Buscar un producto</label>
               <input id="sitio-busqueda" type="search" placeholder="¿Qué estás buscando?" value={filters.search}
-                onChange={(event) => setFilters({ ...filters, search: event.target.value })} />
+                onChange={(event) => setFilters({ ...filters, search: event.target.value, category: "" })} />
               <button type="submit" aria-label="Buscar en la lista de precios"><Icon name="search" /></button>
             </form>
           </div>
@@ -132,8 +148,11 @@ export function PublicPricesPage() {
             <Message tone="aviso">No pudimos actualizar la lista. Mostramos la última que llegó; se vuelve a intentar sola.</Message>
           )}
 
+          <div className="lista-ancla" ref={listTop} aria-hidden="true" />
+          <div className="lista-filtros">
           <div className="lista-barra">
             <TextField
+              id={LIST_SEARCH_ID}
               label="Buscar un producto"
               hideLabel
               icon="search"
@@ -164,6 +183,7 @@ export function PublicPricesPage() {
               ))}
             </div>
           )}
+          </div>
 
           {isLoading && <PriceListSkeleton />}
 
@@ -181,7 +201,9 @@ export function PublicPricesPage() {
           )}
 
           {!isLoading && products.length > 0 && visible.length === 0 && (
-            <EmptyState title="Sin resultados" icon="search">Probá con otra palabra o quitá los filtros.</EmptyState>
+            <EmptyState title="Sin resultados" icon="search" action={<button type="button" className="boton boton--secundario" onClick={clearFilters}>Ver toda la lista</button>}>
+              Probá con otra palabra o quitá los filtros.
+            </EmptyState>
           )}
 
           {!isLoading && visible.length > 0 && (
@@ -196,8 +218,9 @@ export function PublicPricesPage() {
                   </section>
                 ))}
               </div>
-              <p className="sitio__nota">
-                {countText(visible.length, products.length)}. Lo que no dice nada al lado está disponible.
+              <p className="sitio__nota lista-pie">
+                <span>{countText(visible.length, products.length)}. Lo que no dice nada al lado está disponible.</span>
+                {filtering && <button type="button" className="lista-pie__todo" onClick={clearFilters}>Ver toda la lista</button>}
               </p>
             </>
           )}
@@ -256,7 +279,9 @@ export function PublicPricesPage() {
   );
 }
 
-/** Un producto en la lista: su nombre y, debajo, cada presentación con el precio a la derecha. */
+/** El buscador de la lista: el de la cabecera le pasa el cursor al enviar. */
+const LIST_SEARCH_ID = "lista-busqueda";
+
 /** Anchos de los renglones del esqueleto: desparejos, como una lista de verdad. */
 const SKELETON_ROWS = [[62, 34], [48, 40], [71, 28], [55, 36]] as const;
 
@@ -286,6 +311,7 @@ function PriceListSkeleton() {
   );
 }
 
+/** Un producto en la lista: su nombre y, debajo, cada presentación con el precio a la derecha. */
 function PriceRows({ product, changed }: { product: PublicProduct; changed: ReadonlySet<string> }) {
   return (
     <li className="renglon">

@@ -40,6 +40,8 @@ npm run dev
    - `VITE_SUPABASE_ANON_KEY`: la clave **pública** (anon / publishable). Nunca la `service_role`:
      la build se corta si detecta una clave secreta.
    - `VITE_SISTEMA_URL` (opcional): adónde lleva «Ingreso del personal».
+   - `VITE_SITIO_URL` (opcional): la dirección pública del sitio, para la vista previa al
+     compartirlo por WhatsApp o redes. Si falta, `https://alverde-sitio.pages.dev`.
 
 La build escribe `_headers` con las cabeceras de seguridad; Cloudflare las aplica solo.
 

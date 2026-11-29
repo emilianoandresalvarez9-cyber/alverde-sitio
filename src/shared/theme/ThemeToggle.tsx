@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { Icon } from "../ui/Icon";
 import {
+  DEFAULT_THEME,
   THEME_LABELS,
   THEME_STORAGE_KEY,
   applyTheme,
@@ -15,11 +16,14 @@ type ViewTransitionDocument = Document & { startViewTransition?: (update: () => 
 
 /**
  * Botón que alterna entre los dos temas («Tema: Botanical» / «Tema: Midnight»). El estado
- * inicial se toma de <html data-theme>, que ya fijó el script inline del <head>, así el
- * botón nunca contradice lo que se ve.
+ * se toma de <html data-theme>, que ya fijó el script inline del <head>, así el botón nunca
+ * contradice lo que se ve.
  */
 export function ThemeToggle({ className }: { className?: string }) {
-  const [theme, setTheme] = useState<ThemeId>(() => currentTheme());
+  // La página viene armada desde la build con el tema predeterminado; antes de pintar se pasa al
+  // que fijó el script del <head>, así React no encuentra diferencias al tomar el HTML.
+  const [theme, setTheme] = useState<ThemeId>(DEFAULT_THEME);
+  useLayoutEffect(() => setTheme(currentTheme()), []);
   const target = nextTheme(theme);
 
   // Otra pestaña cambió el tema: seguirla, para no tener la caja en un tema y el stock en otro.

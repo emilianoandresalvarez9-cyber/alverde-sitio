@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { PriceListState } from "../../src/modules/storefront/usePriceList";
 import { groupProducts } from "../../src/modules/storefront/priceList";
-import { HERO_PHOTO, HERO_PHOTO_SMALL } from "../../src/modules/storefront/PhotoHero";
+import { HERO_PHOTO, HERO_PHOTO_MEDIUM, HERO_PHOTO_SMALL, HERO_SRCSET } from "../../src/modules/storefront/PhotoHero";
 import { FEATURED_PRODUCTS, NEW_PRODUCTS, SHOWCASE_PRODUCTS } from "../../src/modules/storefront/shopInfo";
 
 /**
@@ -215,6 +215,36 @@ describe("Sitio público: página", () => {
   it("la foto de la portada está en public/portada", () => {
     expect(existsSync(join(root, `public${HERO_PHOTO}`))).toBe(true);
     expect(existsSync(join(root, `public${HERO_PHOTO_SMALL}`))).toBe(true);
+    expect(existsSync(join(root, `public${HERO_PHOTO_MEDIUM}`))).toBe(true);
+  });
+
+  it("index.html pide la foto de la portada antes que el JavaScript, con el mismo srcset", () => {
+    const html = read("index.html");
+    expect(html).toContain(`imagesrcset="${HERO_SRCSET}"`);
+    expect(html).toMatch(/<link rel="preload" as="image"[^>]*imagesizes="100vw"/);
+    expect(render({})).toContain(`srcSet="${HERO_SRCSET}"`);
+  });
+
+  it("al compartir el sitio por WhatsApp o redes se ve la foto, el nombre y una frase", () => {
+    const html = read("index.html");
+    for (const tag of ["og:title", "og:description", "og:image", "og:url", "twitter:card"]) expect(html, tag).toContain(tag);
+    expect(html).toContain('content="%SITIO_URL%/portada/compartir.jpg"');
+    expect(existsSync(join(root, "public/portada/compartir.jpg"))).toBe(true);
+    expect(read("public/robots.txt")).toMatch(/Allow: \//);
+  });
+
+  it("la build escribe la página en el HTML y el navegador la toma sin rehacerla", () => {
+    expect(JSON.parse(read("package.json")).scripts.build).toMatch(/vite build --ssr src\/entry-server\.tsx .*&& node scripts\/prerender\.mjs$/);
+    expect(read("src/shared/components/mountPage.tsx")).toContain("hydrateRoot(container, node)");
+    expect(JSON.parse(read("package.json")).dependencies).not.toHaveProperty("@supabase/supabase-js");
+  });
+
+  it("el primer Tab salta a la lista y los filtros quedan a mano al recorrerla", () => {
+    const html = render({});
+    expect(html).toMatch(/<div class="sitio"><a class="sitio__saltar" href="#precios">/);
+    const sheet = stripComments(read("src/styles/storefront.css"));
+    expect(sheet).toMatch(/\.lista-filtros \{ position: sticky;/);
+    expect(sheet).toMatch(/@media \(max-width: 820px\) \{[\s\S]*\.rubros \{ position: sticky;[^}]*overflow-x: auto;/);
   });
 
   it("las fotos de las vitrinas están cargadas", () => {
