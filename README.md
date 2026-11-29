@@ -6,7 +6,7 @@ en vivo. Es un proyecto aparte del sistema de caja y stock
 
 ## Cómo se conecta con el sistema
 
-El sitio no tiene base propia. Lee la del sistema con la clave pública, y sólo puede ejecutar dos
+El sitio no tiene base propia. Lee la del sistema con la clave pública, y sólo puede ejecutar tres
 consultas de sólo lectura que el sistema publica para visitantes sin cuenta:
 
 | Consulta | Qué devuelve |

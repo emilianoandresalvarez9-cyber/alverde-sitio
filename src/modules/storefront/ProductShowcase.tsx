@@ -13,6 +13,11 @@ export function stepIndex(current: number, step: 1 | -1, total: number): number 
   return (current + step + total) % total;
 }
 
+/** El índice que se puede mostrar: si la lista se achicó, el último. */
+export function visibleIndex(index: number, total: number): number {
+  return Math.max(0, Math.min(index, total - 1));
+}
+
 /** Hacia dónde se mueve la vitrina al ir de un producto a otro por las miniaturas. */
 export function directionTo(current: number, target: number): 1 | -1 {
   return target > current ? 1 : -1;
@@ -90,7 +95,10 @@ export function ProductShowcase({ label, products, offerFor, offersLoading = fal
     else if (moved >= DRAG_TO_CHANGE) previous();
   }
 
-  const current = products[index]!;
+  // Si la lista cambia (llegan las vitrinas de Administración) y quedó más corta, no salirse de ella.
+  const shown = visibleIndex(index, total);
+  const current = products[shown];
+  if (!current) return null;
   return (
     <div className={tone === "panel" ? "vitrina vitrina--panel" : "vitrina"} role="group" aria-roledescription="carrusel" aria-label={label} onKeyDown={onKeyDown}>
       <div
@@ -104,9 +112,9 @@ export function ProductShowcase({ label, products, offerFor, offersLoading = fal
       >
         {products.map((product, position) => {
           const offer = offerFor(product);
-          const state = position === index ? "activa" : position === leaving ? "saliente" : "oculta";
+          const state = position === shown ? "activa" : position === leaving ? "saliente" : "oculta";
           return (
-            <article key={product.slug} className={`vitrina__ficha vitrina__ficha--${state}`} aria-hidden={position !== index}>
+            <article key={product.slug} className={`vitrina__ficha vitrina__ficha--${state}`} aria-hidden={position !== shown}>
               <div className={loaded.has(product.slug) ? "vitrina__foto-caja" : "vitrina__foto-caja vitrina__foto-caja--espera"}>
                 <span className="vitrina__plato" />
                 <img
@@ -130,7 +138,7 @@ export function ProductShowcase({ label, products, offerFor, offersLoading = fal
                     {offer.note && <span className="vitrina__aviso">{offer.note}</span>}
                   </p>
                 )}
-                <a className="vitrina__enlace" href="#precios" tabIndex={position === index ? undefined : -1} onClick={() => onSeeInList(product)}>
+                <a className="vitrina__enlace" href="#precios" tabIndex={position === shown ? undefined : -1} onClick={() => onSeeInList(product)}>
                   {offer || offersLoading ? "Ver en la lista de precios" : "Buscar en la lista de precios"}
                 </a>
               </div>
@@ -150,8 +158,8 @@ export function ProductShowcase({ label, products, offerFor, offersLoading = fal
                 type="button"
                 className="vitrina__miniatura"
                 aria-label={`Ver ${product.name} ${product.brand}`}
-                aria-current={position === index ? "true" : undefined}
-                onClick={() => show(position, directionTo(index, position))}
+                aria-current={position === shown ? "true" : undefined}
+                onClick={() => show(position, directionTo(shown, position))}
               >
                 <img src={featuredPhotoSrc(product)} alt="" loading="lazy" draggable={false} />
               </button>
@@ -162,7 +170,7 @@ export function ProductShowcase({ label, products, offerFor, offersLoading = fal
           <Icon name="chevron_right" />
         </button>
       </div>
-      <p className="visualmente-oculto" aria-live="polite">Producto {index + 1} de {total}: {current.name} {current.brand}</p>
+      <p className="visualmente-oculto" aria-live="polite">Producto {shown + 1} de {total}: {current.name} {current.brand}</p>
     </div>
   );
 }
