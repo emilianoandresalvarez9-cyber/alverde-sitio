@@ -19,7 +19,6 @@ import {
   filterProducts,
   groupByCategory,
   priceText,
-  updatedLabel,
   type PriceListFilters,
   type PublicProduct
 } from "../modules/storefront/priceList";
@@ -111,7 +110,7 @@ export function PublicPricesPage() {
         <PhotoHero title={<>Comer rico y <span className="portada__junto"><span className="portada__trazo">sano<svg viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden="true"><path d="M3 14 C 40 6, 90 4, 130 8 S 185 13, 197 6" /></svg></span>,</span> todos los días.</>}>
           <p className="portada__dato" role="status">
             <span className={live ? "sitio__vivo" : "sitio__vivo sitio__vivo--sin"} aria-hidden="true" />
-            {live ? `${updatedLabel(updatedAt, now)} · ${products.length} productos con precio` : isLoading ? "Trayendo los precios de la caja…" : "Lista de precios en el local"}
+            {live ? "Actualizado" : isLoading ? "Cargando…" : "Sin conexión"}
           </p>
           <p className="portada__bajada">
             Mirá qué hay hoy en el local y a cuánto está. La lista sale de nuestra caja, así que
@@ -134,7 +133,6 @@ export function PublicPricesPage() {
         <section className="sitio__ancho sitio__seccion" id="productos" aria-labelledby="destacados-titulo">
           <div className="sitio__encabezado">
             <h2 className="sitio__subtitulo" id="destacados-titulo">Destacados</h2>
-            <p className="sitio__nota">Lo que más sale del local.</p>
           </div>
           <ProductShowcase key={featured.map((p) => p.slug).join()} label="Productos destacados" products={featured} offerFor={offerFor} offersLoading={isLoading} onSeeInList={seeInList} />
         </section>
@@ -142,7 +140,6 @@ export function PublicPricesPage() {
         <section className="sitio__ancho sitio__seccion" id="novedades" aria-labelledby="novedades-titulo">
           <div className="sitio__encabezado">
             <h2 className="sitio__subtitulo" id="novedades-titulo">Novedades</h2>
-            <p className="sitio__nota">Lo último que entró.</p>
           </div>
           <NoveltyGrid products={novelties} offerFor={offerFor} offersLoading={isLoading} onSeeInList={seeInList} />
         </section>
@@ -154,7 +151,7 @@ export function PublicPricesPage() {
               <span className={live ? "sitio__vivo" : "sitio__vivo sitio__vivo--sin"} aria-hidden="true" />
               {updatedAt === null
                 ? (failed ? "Sin conexión con el local" : "Cargando precios…")
-                : `${updatedLabel(updatedAt, now)}${currentBranch && branches.length > 1 ? `, sucursal ${currentBranch.name}` : ""}`}
+                : "Actualizado"}
             </p>
           </div>
 
@@ -233,7 +230,7 @@ export function PublicPricesPage() {
                 ))}
               </div>
               <p className="sitio__nota lista-pie">
-                <span>{countText(visible.length, products.length)}. Lo que no dice nada al lado está disponible.</span>
+                <span>{countText(visible.length, products.length)}</span>
                 {filtering && <button type="button" className="lista-pie__todo" onClick={clearFilters}>Ver toda la lista</button>}
               </p>
             </>
