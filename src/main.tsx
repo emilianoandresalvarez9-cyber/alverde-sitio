@@ -1,5 +1,6 @@
 import "./styles/global.css";
 import "./styles/storefront.css";
+import "./styles/rediseno.css";
 import { PublicPricesPage } from "./pages/PublicPricesPage";
 import { mountPage } from "./shared/components/mountPage";
 

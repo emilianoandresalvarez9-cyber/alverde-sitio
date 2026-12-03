@@ -1,10 +1,11 @@
-import { type FormEvent, useEffect, useRef, useState } from "react";
+import { type CSSProperties, type FormEvent, useEffect, useRef, useState } from "react";
 import { EmptyState, Icon, Message, SelectField, TextField } from "../shared/ui";
 import { ThemeToggle } from "../shared/theme/ThemeToggle";
 import { usePriceList } from "../modules/storefront/usePriceList";
 import { PhotoHero } from "../modules/storefront/PhotoHero";
 import { AlverdeLogo } from "../modules/storefront/AlverdeLogo";
 import { ProductShowcase } from "../modules/storefront/ProductShowcase";
+import { NoveltyGrid } from "../modules/storefront/NoveltyGrid";
 import { fetchShowcases } from "../modules/storefront/api";
 import { productForShowcase, withFallback, type Showcases } from "../modules/storefront/showcase";
 import { env } from "../shared/config/env";
@@ -51,6 +52,9 @@ export function PublicPricesPage() {
     fetchShowcases(env.supabaseUrl).then((loaded) => { if (alive) setShowcases(loaded); }, () => undefined);
     return () => { alive = false; };
   }, []);
+  // «Hoy, sábado, abrimos…» se calcula en el navegador: la página se prerenderiza en la build.
+  const [today, setToday] = useState("Abrimos todos los días.");
+  useEffect(() => { setToday(todayLine()); }, []);
   const featured = withFallback(showcases?.destacados, FEATURED_PRODUCTS);
   const novelties = withFallback(showcases?.novedades, NEW_PRODUCTS);
 
@@ -104,7 +108,11 @@ export function PublicPricesPage() {
           </div>
         </header>
 
-        <PhotoHero title="Comer rico y sano, todos los días.">
+        <PhotoHero title={<>Comer rico y <span className="portada__junto"><span className="portada__trazo">sano<svg viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden="true"><path d="M3 14 C 40 6, 90 4, 130 8 S 185 13, 197 6" /></svg></span>,</span> todos los días.</>}>
+          <p className="portada__dato" role="status">
+            <span className={live ? "sitio__vivo" : "sitio__vivo sitio__vivo--sin"} aria-hidden="true" />
+            {live ? `${updatedLabel(updatedAt, now)} · ${products.length} productos con precio` : isLoading ? "Trayendo los precios de la caja…" : "Lista de precios en el local"}
+          </p>
           <p className="portada__bajada">
             Mirá qué hay hoy en el local y a cuánto está. La lista sale de nuestra caja, así que
             siempre está al día.
@@ -117,6 +125,12 @@ export function PublicPricesPage() {
       </div>
 
       <main className="sitio__contenido">
+        <section className="sitio__ancho declaracion" aria-label="Cómo funciona la lista">
+          <p className="declaracion__texto">
+            {"Los precios de esta página salen de la misma caja donde pagás. Si se vende el último frasco, acá se ve.".split(" ").map((word, i) => <span key={i} className="declaracion__palabra" style={{ "--i": i } as CSSProperties}>{word} </span>)}
+          </p>
+        </section>
+
         <section className="sitio__ancho sitio__seccion" id="productos" aria-labelledby="destacados-titulo">
           <div className="sitio__encabezado">
             <h2 className="sitio__subtitulo" id="destacados-titulo">Destacados</h2>
@@ -130,7 +144,7 @@ export function PublicPricesPage() {
             <h2 className="sitio__subtitulo" id="novedades-titulo">Novedades</h2>
             <p className="sitio__nota">Lo último que entró.</p>
           </div>
-          <ProductShowcase key={novelties.map((p) => p.slug).join()} label="Novedades" tone="panel" products={novelties} offerFor={offerFor} offersLoading={isLoading} onSeeInList={seeInList} />
+          <NoveltyGrid products={novelties} offerFor={offerFor} offersLoading={isLoading} onSeeInList={seeInList} />
         </section>
 
         <section className="sitio__ancho sitio__seccion" id="precios" aria-labelledby="precios-titulo">
@@ -226,8 +240,11 @@ export function PublicPricesPage() {
           )}
         </section>
 
-        <section className="sitio__ancho sitio__seccion" id="contacto" aria-labelledby="contacto-titulo">
+        <section className="contacto-banda" id="contacto" aria-labelledby="contacto-titulo">
+          <div className="sitio__ancho sitio__seccion">
           <h2 className="sitio__subtitulo" id="contacto-titulo">Horarios y contacto</h2>
+          <p className="contacto__hoy">{today}</p>
+
           <div className="contacto">
             <div className="contacto__bloque">
               <h3 className="contacto__rotulo">Abrimos</h3>
@@ -257,8 +274,13 @@ export function PublicPricesPage() {
               </div>
             )}
           </div>
+          </div>
         </section>
       </main>
+      <nav className="barra-accion" aria-label="Accesos rápidos">
+        <a className="barra-accion__lista" href="#precios">Lista de precios</a>
+        <a className="barra-accion__wa" href={whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp</a>
+      </nav>
 
       <footer className="sitio__pie">
         <div className="sitio__ancho sitio__pie-fila">
@@ -336,4 +358,11 @@ function PriceRows({ product, changed }: { product: PublicProduct; changed: Read
       </ul>
     </li>
   );
+}
+
+/** «Hoy, sábado, abrimos de 9 a 21 h», con el día de Buenos Aires. Los feriados no se conocen. */
+function todayLine(): string {
+  const day = new Intl.DateTimeFormat("es-AR", { weekday: "long", timeZone: "America/Argentina/Buenos_Aires" }).format(new Date());
+  const row = day === "domingo" ? OPENING_HOURS[1] : OPENING_HOURS[0];
+  return `Hoy, ${day}, abrimos de ${row?.hours ?? ""}.`;
 }

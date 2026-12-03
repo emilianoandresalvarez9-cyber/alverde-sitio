@@ -1,0 +1,150 @@
+/*
+ * Rediseño (03/12/2026). Se suma encima de storefront.css sin cambiar la marca:
+ * lima con verde bosque, Fraunces suave y Manrope. Lo que aporta cada skill:
+ *   · Taste Skill: una «moment» por scroll, un momento tipográfico (el horario), dos
+ *     composiciones distintas para Destacados y Novedades, barra de acción en el celular.
+ *   · Impeccable: superficies del navegador con la paleta (selección, cursor, scroll), números
+ *     tabulares en Manrope en lugar de la mono, foco visible, más aire arriba de cada título.
+ *   · Emil Kowalski: curvas fuertes de salida, botones que se hunden al apretar, hover sólo con
+ *     puntero fino, nada de `transition: all`, y movimiento reducido que no esconde nada.
+ *   · ScrollCraft: una sola frase que se «enciende» palabra por palabra al bajar (CSS puro,
+ *     animation-timeline), sin bloquear el scroll ni cargar librerías.
+ */
+.sitio {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --sitio-tinta-apagada-lima: #17352259;
+  caret-color: var(--sitio-hoja);
+  accent-color: var(--sitio-hoja);
+}
+.sitio ::selection { background: var(--sitio-lima); color: var(--sitio-bosque); }
+html:has(.sitio) { scrollbar-color: var(--sitio-hoja) transparent; }
+
+/* ---------- Botones y enlaces: responden al puntero ---------- */
+.portada__accion, .contacto__whatsapp, .barra-accion a {
+  transition: background-color 180ms ease, transform 140ms var(--ease-out), box-shadow 180ms ease;
+}
+.portada__accion:active, .contacto__whatsapp:active, .barra-accion a:active { transform: scale(0.97); }
+@media (hover: hover) and (pointer: fine) {
+  .portada__accion:hover { transform: translateY(-1px); box-shadow: 0 10px 24px -12px var(--sitio-sombra-producto); }
+}
+/* Subrayados que se dibujan en lugar de aparecer de golpe. */
+.sitio__nav a, .portada__enlace, .vitrina__enlace {
+  text-decoration: none;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 100% 2px no-repeat;
+  padding-bottom: 2px;
+  transition: background-size 260ms var(--ease-out), opacity 180ms ease;
+}
+.sitio__nav a { background-size: 0 1.5px; }
+@media (hover: hover) and (pointer: fine) {
+  .sitio__nav a:hover { text-decoration: none; background-size: 100% 1.5px; }
+  .portada__enlace:hover, .vitrina__enlace:hover { background-size: 40% 2px; }
+}
+
+/* ---------- Portada ---------- */
+.portada__texto > * { animation-timing-function: var(--ease-out); }
+.portada__junto { white-space: nowrap; }
+.portada__trazo { position: relative; display: inline-block; }
+.portada__trazo svg { position: absolute; left: -2%; bottom: -0.08em; width: 104%; height: 0.22em; overflow: visible; }
+.portada__trazo path { fill: none; stroke: var(--sitio-hoja-clara); stroke-width: 5; stroke-linecap: round; vector-effect: non-scaling-stroke; stroke-dasharray: 260; stroke-dashoffset: 260; animation: trazo 900ms var(--ease-out) 650ms forwards; }
+@keyframes trazo { to { stroke-dashoffset: 0; } }
+.portada__dato { display: inline-flex; align-items: center; gap: var(--esp-s); margin: 0; padding: 6px 14px 6px 12px; border-radius: 999px; background: var(--sitio-vidrio); font: 600 var(--texto-s)/20px var(--fuente); font-variant-numeric: tabular-nums; }
+.portada__mosaico { display: none; }
+
+/* ---------- Momento: la frase que se enciende al bajar ---------- */
+.declaracion { padding-block: var(--esp-xl) 0; }
+.declaracion__texto { margin: 0; max-width: 22ch; font: 500 clamp(30px, 4.6vw, 60px)/1.08 var(--sitio-titulos); font-variation-settings: var(--sitio-suave); letter-spacing: -0.025em; text-wrap: balance; color: var(--color-tinta); }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .declaracion__texto { view-timeline-name: --frase; }
+    .declaracion__palabra { color: color-mix(in srgb, var(--color-tinta) 22%, transparent); animation: palabra linear both; animation-timeline: --frase; }
+    /* Cada palabra se enciende en su tramo: 16 palabras entre el 10 % y el 45 % del recorrido. */
+    .declaracion__palabra:nth-child(n) { animation-range: cover calc(4% + var(--i, 0) * 1.5%) cover calc(10% + var(--i, 0) * 1.5%); }
+  }
+}
+@keyframes palabra { to { color: var(--color-tinta); } }
+
+/* ---------- Novedades como góndola ---------- */
+.gondola { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--esp-l); margin: 0; padding: 0; list-style: none; }
+.gondola__ficha { display: flex; flex-direction: column; height: 100%; border-radius: 16px; background: var(--sitio-panel); color: var(--sitio-panel-tinta); text-decoration: none; overflow: hidden; transition: transform 220ms var(--ease-out), box-shadow 220ms ease; }
+.gondola__foto-caja { display: grid; place-items: center; aspect-ratio: 4 / 3; grid-template: 100% / 100%; padding: var(--esp-l); background: var(--sitio-vitrina); overflow: hidden; }
+.gondola__foto { justify-self: center; width: 80%; min-height: 0; height: 100%; object-fit: contain; filter: drop-shadow(0 18px 18px var(--sitio-sombra-producto)); transition: transform 400ms var(--ease-out); }
+.gondola__texto { flex: 1; display: flex; flex-direction: column; gap: var(--esp-xs); padding: var(--esp-l); }
+.gondola__marca { font: 600 var(--texto-s)/20px var(--fuente); opacity: 0.8; }
+.gondola__nombre { font: 560 28px/1.05 var(--sitio-titulos); font-variation-settings: var(--sitio-suave); letter-spacing: -0.02em; text-wrap: balance; }
+.gondola__bio { margin-top: var(--esp-xs); font: 400 var(--texto-m)/1.5 var(--fuente); text-wrap: pretty; }
+.gondola__pie { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--esp-xs) var(--esp-s); margin-top: auto; padding-top: var(--esp-m); }
+.gondola__precio { font: 700 var(--texto-l)/1 var(--fuente); font-variant-numeric: tabular-nums; }
+.gondola__presentacion { font: 400 var(--texto-s)/20px var(--fuente); }
+.gondola__aviso { font: 700 var(--texto-s)/20px var(--fuente); color: var(--sitio-aviso); }
+.gondola__espera { width: 110px; height: 22px; }
+.gondola__flecha { display: grid; place-items: center; width: 36px; height: 36px; margin-left: auto; border-radius: 50%; background: var(--sitio-accion); color: var(--sitio-accion-tinta); transition: transform 220ms var(--ease-out); }
+.gondola__ficha:focus-visible { outline: 2px solid var(--sitio-hoja); outline-offset: 3px; }
+.gondola__ficha:active { transform: scale(0.985); }
+@media (hover: hover) and (pointer: fine) {
+  .gondola__ficha:hover { transform: translateY(-2px); box-shadow: 0 24px 40px -28px var(--sitio-sombra-producto); }
+  .gondola__ficha:hover .gondola__foto { transform: scale(1.03); }
+  .gondola__ficha:hover .gondola__flecha { transform: translateX(3px); }
+}
+
+/* ---------- Precios: cifras en Manrope tabular (la mono era un disfraz) ---------- */
+.vitrina__precio { font-family: var(--fuente); font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+@media (hover: hover) and (pointer: fine) {
+  .renglon { transition: background-color 160ms ease; border-radius: 6px; }
+  .renglon:hover { background: var(--color-hover); box-shadow: 0 0 0 var(--esp-s) var(--color-hover); }
+}
+.rubro { transition: color 160ms ease, border-color 200ms var(--ease-out); }
+
+/* ---------- Horarios y contacto: banda verde con el horario grande ---------- */
+.contacto-banda { padding-block: calc(var(--esp-xl) * 2); background: var(--sitio-bosque); color: var(--sitio-crema); scroll-margin-top: 0; }
+.sitio__contenido:has(.contacto-banda) { padding-bottom: 0; }
+.contacto-banda .sitio__subtitulo { color: var(--sitio-lima); font-size: var(--texto-titulo); font-family: var(--fuente); font-weight: 700; letter-spacing: 0; }
+.contacto__hoy { margin: var(--esp-s) 0 var(--esp-m); max-width: 16ch; font: 500 clamp(40px, 6vw, 84px)/1 var(--sitio-titulos); font-variation-settings: var(--sitio-suave); letter-spacing: -0.03em; color: var(--sitio-crema); text-wrap: balance; }
+.contacto-banda .contacto { border-top-color: var(--sitio-linea-pie); }
+.contacto-banda :is(.contacto__rotulo, .contacto__fila dt) { color: var(--sitio-pie-suave); }
+.contacto-banda .contacto__telefono { color: var(--sitio-crema); }
+.contacto-banda .contacto__whatsapp { background: var(--sitio-lima); color: var(--sitio-bosque); }
+.contacto-banda .contacto__whatsapp:hover { background: var(--sitio-crema); }
+.contacto-banda :is(.contacto__whatsapp, .contacto__telefono):focus-visible { outline-color: var(--sitio-lima); }
+.contacto-banda + * { margin-top: 0; }
+.sitio__pie { border-top: 1px solid var(--sitio-linea-pie); }
+
+/* ---------- Barra de acción del celular ---------- */
+.barra-accion { display: none; }
+
+@media (max-width: 820px) {
+  /* La foto de portada, partida en dos: los ingredientes de la izquierda y los de la derecha
+     se juntan en una franja, sin el centro vacío. */
+  .portada__dato { font-size: var(--texto-xs); }
+  .declaracion__texto { font-size: 30px; }
+  .gondola { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 78%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin-inline: calc(var(--esp-m) * -1); padding-inline: var(--esp-m); scroll-padding-inline: var(--esp-m); gap: var(--esp-m); }
+  .gondola__item { scroll-snap-align: start; }
+  .contacto-banda { padding-block: var(--esp-xl) calc(var(--esp-xl) * 3); }
+  .sitio__pie { padding-bottom: 96px; }
+  .barra-accion { position: fixed; inset: auto var(--esp-s) calc(var(--esp-s) + env(safe-area-inset-bottom)); z-index: 20; display: grid; grid-template-columns: 1.4fr 1fr; gap: var(--esp-xs); padding: var(--esp-xs); border-radius: 14px; background: var(--sitio-bosque); box-shadow: 0 12px 30px -12px var(--sitio-sombra-contacto); animation: barra-entra 500ms var(--ease-out) 900ms backwards; }
+  .barra-accion a { display: grid; place-items: center; min-height: 48px; border-radius: 10px; font: 700 var(--texto-m)/1 var(--fuente); text-decoration: none; }
+  .barra-accion__lista { background: var(--sitio-lima); color: var(--sitio-bosque); }
+  .barra-accion__wa { color: var(--sitio-lima); }
+}
+@media (max-width: 820px), (orientation: portrait) {
+  /* Celular y tableta (y toda pantalla vertical): el texto va ENCIMA de la foto. La foto se parte en dos esquinas (ingredientes de la
+     izquierda arriba, los de la derecha abajo) para que el centro vacío quede detrás del texto. */
+  .sitio__entrada:has(.portada--foto) { min-height: 100svh; }
+  .portada--foto { position: relative; display: grid; place-items: center; padding: 0; }
+  .portada__foto { display: none; }
+  .portada--foto .portada__texto { position: relative; z-index: 1; padding: 96px var(--esp-m) 120px; }
+  .portada--foto .portada__texto::before { content: ""; position: absolute; inset: 12% -6%; z-index: -1; background: radial-gradient(closest-side, var(--sitio-foto-fondo) 55%, transparent); }
+  .portada__mosaico { position: absolute; inset: 0; z-index: 0; display: block; pointer-events: none; }
+  .portada__mosaico span { position: absolute; width: 62%; height: 36%; background: url("../assets/portada-granos-800.webp") no-repeat; background-size: auto 100%; }
+  .portada__mosaico span:first-child { left: 0; top: 0; background-position: left top; mask-image: linear-gradient(to right, #000 55%, transparent 95%), linear-gradient(to bottom, #000 70%, transparent); mask-composite: intersect; }
+  .portada__mosaico span:last-child { right: 0; bottom: 0; background-position: right bottom; mask-image: linear-gradient(to left, #000 55%, transparent 95%), linear-gradient(to top, #000 70%, transparent); mask-composite: intersect; }
+}
+@media (max-width: 520px) {
+  .portada__mosaico span { height: 25%; width: 72%; }
+  .portada--foto .portada__texto { padding-top: 120px; }
+}
+@keyframes barra-entra { from { transform: translateY(140%); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .portada__trazo path { stroke-dashoffset: 0; }
+}
