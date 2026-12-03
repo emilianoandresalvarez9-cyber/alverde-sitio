@@ -9,7 +9,7 @@ import { NoveltyGrid } from "../modules/storefront/NoveltyGrid";
 import { fetchShowcases } from "../modules/storefront/api";
 import { productForShowcase, withFallback, type Showcases } from "../modules/storefront/showcase";
 import { env } from "../shared/config/env";
-import { FEATURED_PRODUCTS, NEW_PRODUCTS, OPENING_HOURS, STAFF_URL, PHONE_DISPLAY, WHATSAPP_GREETING, telHref, whatsappHref, type FeaturedProduct } from "../modules/storefront/shopInfo";
+import { FEATURED_PRODUCTS, NEW_PRODUCTS, SHOWCASE_PRODUCTS, featuredPhotoSrc, OPENING_HOURS, STAFF_URL, PHONE_DISPLAY, WHATSAPP_GREETING, telHref, whatsappHref, type FeaturedProduct } from "../modules/storefront/shopInfo";
 import {
   EMPTY_PRICE_FILTERS,
   availabilityNote,
@@ -107,7 +107,7 @@ export function PublicPricesPage() {
           </div>
         </header>
 
-        <PhotoHero title={<>Comer rico y <span className="portada__junto"><span className="portada__trazo">sano<svg viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden="true"><path d="M3 14 C 40 6, 90 4, 130 8 S 185 13, 197 6" /></svg></span>,</span> todos los días.</>}>
+        <PhotoHero title={<><span className="portada__renglon">Comer rico y <span className="portada__junto"><span className="portada__trazo">sano<svg className="tiza" viewBox="0 0 200 24" preserveAspectRatio="none" aria-hidden="true"><defs><filter id="crayon" x="-4%" y="-80%" width="108%" height="260%" colorInterpolationFilters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.12 0.7" numOctaves="3" seed="7" result="borde" /><feDisplacementMap in="SourceGraphic" in2="borde" scale="9" xChannelSelector="R" yChannelSelector="G" result="aspero" /><feTurbulence type="fractalNoise" baseFrequency="0.55" numOctaves="3" seed="3" result="grano" /><feColorMatrix in="grano" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -4 0 0 0 2.75" result="huecos" /><feComposite in="aspero" in2="huecos" operator="in" /></filter><mask id="tiza-mascara" maskUnits="userSpaceOnUse" x="0" y="-10" width="200" height="44"><path className="tiza__revela" d="M4 13 C 40 9, 90 8, 130 11 S 182 13, 196 9" pathLength={1} /></mask></defs><g mask="url(#tiza-mascara)"><g filter="url(#crayon)"><path className="tiza__pasada tiza__pasada--1" d="M4 13 C 40 9, 90 8, 130 11 S 182 13, 196 9" /><path className="tiza__pasada tiza__pasada--2" d="M6 15 C 44 11, 92 10, 132 12 S 180 15, 193 11" /></g></g></svg></span>,</span></span> <span className="portada__renglon">todos los días.</span></>}>
           <p className="portada__dato" role="status">
             <span className={live ? "sitio__vivo" : "sitio__vivo sitio__vivo--sin"} aria-hidden="true" />
             {live ? "Actualizado" : isLoading ? "Cargando…" : "Sin conexión"}
@@ -124,10 +124,20 @@ export function PublicPricesPage() {
       </div>
 
       <main className="sitio__contenido">
-        <section className="sitio__ancho declaracion" aria-label="Cómo funciona la lista">
+        <section className="gondola-riel" aria-label="Algunos productos del local">
+          <div className="gondola-riel__pista">
+            {[...SHOWCASE_PRODUCTS, ...SHOWCASE_PRODUCTS].map((product, i) => (
+              <img key={i} className="gondola-riel__foto" src={featuredPhotoSrc(product)} alt={i < SHOWCASE_PRODUCTS.length ? `${product.name} ${product.brand}` : ""} loading="lazy" draggable={false} />
+            ))}
+          </div>
+        </section>
+
+        <section className="declaracion" aria-label="Cómo funciona la lista">
+          <div className="sitio__ancho">
           <p className="declaracion__texto">
             {"Los precios de esta página salen de la misma caja donde pagás. Si se vende el último frasco, acá se ve.".split(" ").map((word, i) => <span key={i} className="declaracion__palabra" style={{ "--i": i } as CSSProperties}>{word} </span>)}
           </p>
+          </div>
         </section>
 
         <section className="sitio__ancho sitio__seccion" id="productos" aria-labelledby="destacados-titulo">

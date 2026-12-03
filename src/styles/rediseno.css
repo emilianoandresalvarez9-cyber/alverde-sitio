@@ -45,26 +45,44 @@ html:has(.sitio) { scrollbar-color: var(--sitio-hoja) transparent; }
 .portada__texto > * { animation-timing-function: var(--ease-out); }
 .portada__junto { white-space: nowrap; }
 .portada__trazo { position: relative; display: inline-block; }
-.portada__trazo svg { position: absolute; left: -2%; bottom: -0.08em; width: 104%; height: 0.22em; overflow: visible; }
-.portada__trazo path { fill: none; stroke: var(--sitio-hoja-clara); stroke-width: 5; stroke-linecap: round; vector-effect: non-scaling-stroke; stroke-dasharray: 260; stroke-dashoffset: 260; animation: trazo 900ms var(--ease-out) 650ms forwards; }
+/* Trazo de tiza: tres pasadas punteadas del mismo verde, con grano, que se dibujan de izquierda
+   a derecha (la máscara avanza y va descubriendo los puntitos). */
+.tiza { position: absolute; left: -3%; bottom: -0.2em; width: 106%; height: 0.38em; overflow: visible; }
+.tiza__pasada { fill: none; stroke: var(--sitio-hoja-clara); stroke-linecap: butt; }
+.tiza__pasada--1 { stroke-width: 11; }
+.tiza__pasada--2 { stroke-width: 6; opacity: 0.85; }
+.tiza__revela { fill: none; stroke: #fff; stroke-width: 30; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: trazo 1100ms var(--ease-out) 900ms forwards; }
 @keyframes trazo { to { stroke-dashoffset: 0; } }
 .portada__dato { display: inline-flex; align-items: center; gap: 6px; margin: 0; font: 500 var(--texto-xs)/16px var(--fuente); opacity: 0.7; }
 .sitio__estado { font-size: var(--texto-xs); opacity: 0.75; }
 .sitio__estado .sitio__vivo, .portada__dato .sitio__vivo { width: 6px; height: 6px; }
 .portada__mosaico { display: none; }
 
-/* ---------- Momento: la frase que se enciende al bajar ---------- */
-.declaracion { padding-block: var(--esp-xl) 0; }
-.declaracion__texto { margin: 0; max-width: 22ch; font: 500 clamp(30px, 4.6vw, 60px)/1.08 var(--sitio-titulos); font-variation-settings: var(--sitio-suave); letter-spacing: -0.025em; text-wrap: balance; color: var(--color-tinta); }
+/* ---------- ScrollCraft, riel: los productos pasan de costado mientras se baja ---------- */
+.gondola-riel { overflow: hidden; padding-block: var(--esp-m); }
+.gondola-riel__pista { display: flex; gap: clamp(24px, 4vw, 64px); width: max-content; padding-inline: var(--esp-m); }
+.gondola-riel__foto { width: clamp(110px, 13vw, 180px); aspect-ratio: 1; object-fit: contain; filter: drop-shadow(0 14px 14px var(--sitio-sombra-producto)); }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .declaracion__texto { view-timeline-name: --frase; }
-    .declaracion__palabra { color: color-mix(in srgb, var(--color-tinta) 22%, transparent); animation: palabra linear both; animation-timeline: --frase; }
-    /* Cada palabra se enciende en su tramo: 16 palabras entre el 10 % y el 45 % del recorrido. */
-    .declaracion__palabra:nth-child(n) { animation-range: cover calc(4% + var(--i, 0) * 1.5%) cover calc(10% + var(--i, 0) * 1.5%); }
+    .gondola-riel__pista { animation: riel linear both; animation-timeline: view(); animation-range: cover 0% cover 100%; }
   }
 }
-@keyframes palabra { to { color: var(--color-tinta); } }
+@keyframes riel { from { transform: translateX(0); } to { transform: translateX(-40%); } }
+
+/* ---------- ScrollCraft, momento: la banda se oscurece y la frase se enciende al bajar ---------- */
+.declaracion { padding-block: clamp(64px, 10vw, 140px); background: var(--sitio-bosque); }
+.declaracion__texto { margin: 0; max-width: 20ch; font: 500 clamp(32px, 5vw, 68px)/1.06 var(--sitio-titulos); font-variation-settings: var(--sitio-suave); letter-spacing: -0.025em; text-wrap: balance; color: var(--sitio-crema); }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .declaracion { animation: banda linear both; animation-timeline: view(); animation-range: entry 0% cover 40%; }
+    .declaracion__palabra { color: color-mix(in srgb, var(--sitio-crema) 22%, transparent); animation: palabra linear both; animation-timeline: --frase; }
+    .declaracion__texto { view-timeline-name: --frase; }
+    .declaracion__palabra:nth-child(n) { animation-range: cover calc(10% + var(--i, 0) * 1.6%) cover calc(16% + var(--i, 0) * 1.6%); }
+  }
+}
+@keyframes banda { from { background-color: var(--color-fondo); } }
+@keyframes palabra { to { color: var(--sitio-lima); } }
+.sitio__contenido:has(.declaracion) .declaracion { margin-block: calc(var(--esp-xl) * -1); }
 
 /* ---------- Novedades como góndola ---------- */
 .gondola { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--esp-l); margin: 0; padding: 0; list-style: none; }
@@ -147,5 +165,22 @@ html:has(.sitio) { scrollbar-color: var(--sitio-hoja) transparent; }
 @keyframes barra-entra { from { transform: translateY(140%); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .portada__trazo path { stroke-dashoffset: 0; }
+  .tiza__revela { stroke-dashoffset: 0; }
+  .gondola-riel__pista { transform: none !important; }
 }
+
+/* ---------- Emil: la portada entra renglón por renglón, con un desenfoque que se aclara ---------- */
+.portada__titulo { animation: none !important; }
+.portada__renglon { display: inline-block; animation: renglon 900ms var(--ease-out) backwards; }
+.portada__renglon + .portada__renglon { animation-delay: 110ms; }
+@keyframes renglon { from { opacity: 0; transform: translateY(0.35em); filter: blur(8px); } }
+
+/* ---------- Impeccable: rubros como pastillas, con respuesta al toque ---------- */
+.rubros { gap: var(--esp-s); border-bottom: 0; padding-bottom: var(--esp-m); }
+.rubro { margin: 0; padding: 10px 16px; border: 1px solid var(--color-linea); border-radius: 999px; background: var(--carta-fondo); font-weight: 600; transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease, transform 140ms var(--ease-out); }
+.rubro:active { transform: scale(0.96); }
+.rubro[aria-pressed="true"] { background: var(--sitio-accion); border-color: var(--sitio-accion); color: var(--sitio-accion-tinta); font-weight: 700; }
+@media (hover: hover) and (pointer: fine) { .rubro:hover { border-color: var(--sitio-hoja); } }
+/* Títulos de sección más grandes y con aire: jerarquía clara entre sección, rubro y producto. */
+.sitio__subtitulo { font-size: clamp(36px, 5vw, 64px); }
+.precios__titulo { display: inline-block; padding: 4px 12px; border: 0; border-radius: 8px; background: var(--sitio-panel); color: var(--sitio-panel-tinta); font-size: var(--texto-l); margin-bottom: var(--esp-s); }
