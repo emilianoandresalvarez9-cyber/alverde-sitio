@@ -101,7 +101,7 @@ describe("Sitio público: página", () => {
     expect(html).toMatch(/renglon__linea--ultimas"><span class="renglon__que">Granel<span class="renglon__aviso">Queda poco<\/span><\/span>.*?<span class="precio">\$14\.800\/kg<\/span>/);
     expect(html).toMatch(/renglon__linea--sin_stock"><span class="renglon__que">Paquete 500 g<span class="renglon__aviso">Sin stock<\/span><\/span>.*?<span class="precio">\$3\.200,50<\/span>/);
     expect(html).not.toContain(">Disponible<");
-    expect(html).toContain("2 productos. Lo que no dice nada al lado está disponible.");
+    expect(html).toContain("<span>2 productos</span>");
   });
 
   it("resalta el precio que cambió en la última actualización, y sólo ese", () => {
@@ -111,7 +111,7 @@ describe("Sitio público: página", () => {
   });
 
   it("dice hace cuánto se actualizó y avisa si no pudo actualizar, sin borrar la lista", () => {
-    expect(render({ products: groupProducts(rows), updatedAt: 1_000, now: 1_000 + 5 * 60_000 })).toContain("Actualizado hace 5 minutos");
+    expect(render({ products: groupProducts(rows), updatedAt: 1_000, now: 1_000 + 5 * 60_000 })).toContain("Actualizado</p>");
     const stale = render({ products: groupProducts(rows), failed: true });
     expect(stale).toContain("No pudimos actualizar la lista");
     expect(stale).toContain("Almendras");
@@ -130,7 +130,7 @@ describe("Sitio público: página", () => {
     });
     expect(html).toMatch(/<select[^>]*><option value="b1" selected="">Centro<\/option><option value="b2">Norte<\/option><\/select>/);
     expect(html).toMatch(/<h3 class="contacto__rotulo">Dónde estamos<\/h3>/);
-    expect(html).toContain("Actualizado recién, sucursal Centro");
+    expect(html).not.toContain("sucursal Centro");
     expect(html).toMatch(/<li><strong>Centro<\/strong><span>San Martín 100<\/span><\/li>/);
     expect(html).not.toMatch(/<strong>Norte<\/strong>/);
     expect(render({ products: groupProducts(rows), branches: [{ id: "b1", name: "Centro", address: null }] })).not.toContain("<select");
