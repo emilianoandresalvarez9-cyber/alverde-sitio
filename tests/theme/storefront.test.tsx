@@ -88,7 +88,8 @@ describe("Sitio público: página", () => {
     expect(html.match(/<path class="logo__semilla"/g)).toHaveLength(2);
     expect(html).toMatch(/<a class="sitio__marca" href="\/" aria-label="Alverde, dietética natural"><svg class="logo sitio__logo"[^>]*aria-hidden="true"/);
     expect(html).toMatch(/<section class="portada portada--foto" aria-labelledby="sitio-titulo"><img class="portada__foto" src="\/portada\/portada-granos\.webp" alt=""/);
-    expect(html).toMatch(/<h1 class="portada__titulo"[^>]*>Comer rico y sano, todos los días\.<\/h1>/);
+    const title = html.match(/<h1 class="portada__titulo"[^>]*>(.*?)<\/h1>/)?.[1] ?? "";
+    expect(title.replace(/<svg[\s\S]*?<\/svg>/g, "").replace(/<[^>]+>/g, "")).toBe("Comer rico y sano, todos los días.");
     expect(html).toContain('<a href="https://alverdesystem.pages.dev/">Ingreso del personal</a>');
   });
 
@@ -141,7 +142,7 @@ describe("Sitio público: página", () => {
     expect(html).toMatch(/<dt>Domingos y feriados<\/dt><dd>9 a 14 h<\/dd>/);
     expect(html).toContain('href="tel:+5491168032383"');
     expect(html).toContain("+54 9 11 6803-2383");
-    expect(html.match(/href="https:\/\/wa\.me\/5491168032383\?text=[^"]+" target="_blank" rel="noopener noreferrer"/g)).toHaveLength(2);
+    expect(html.match(/href="https:\/\/wa\.me\/5491168032383\?text=[^"]+" target="_blank" rel="noopener noreferrer"/g)).toHaveLength(3);
     // Arriba de todo, antes de la portada: horario y teléfono a la vista.
     expect(html.indexOf('class="sitio__aviso"')).toBeLessThan(html.indexOf('class="portada'));
     expect(html).toMatch(/<div class="sitio__ancho sitio__aviso-fila"><p><span>Lunes a sábado, 9 a 21 h<\/span><span>Domingos y feriados, 9 a 14 h<\/span><\/p><a href="tel:\+5491168032383">/);
@@ -152,7 +153,8 @@ describe("Sitio público: página", () => {
     const html = render({ isLoading: true, updatedAt: null });
     expect(html).toContain("Cargando precios…");
     expect(html).toContain('<div class="precios precios--espera" aria-hidden="true">');
-    expect(html.match(/<span class="esqueleto vitrina__precio-espera"><\/span>/g)).toHaveLength(SHOWCASE_PRODUCTS.length);
+    expect(html.match(/<span class="esqueleto vitrina__precio-espera"><\/span>/g)).toHaveLength(FEATURED_PRODUCTS.length);
+    expect(html.match(/<span class="esqueleto gondola__espera" aria-hidden="true"><\/span>/g)).toHaveLength(NEW_PRODUCTS.length);
     const showcases = html.slice(html.indexOf('<div class="vitrina"'), html.indexOf('id="precios"'));
     expect(showcases).not.toContain("Buscar en la lista de precios");
   });
@@ -168,15 +170,20 @@ describe("Sitio público: página", () => {
     expect(siteCss).toMatch(/prefers-reduced-motion: reduce\) \{\s*html:has\(\.sitio\) \{ scroll-behavior: auto; \}/);
   });
 
-  it("hay dos vitrinas, Destacados y Novedades, cada producto con su foto y su texto", () => {
+  it("hay dos vitrinas: Destacados de a un producto y Novedades como góndola, cada producto con su foto y su texto", () => {
     const html = render({});
     expect(html).toContain('<div class="vitrina" role="group" aria-roledescription="carrusel" aria-label="Productos destacados">');
-    expect(html).toContain('<div class="vitrina vitrina--panel" role="group" aria-roledescription="carrusel" aria-label="Novedades">');
-    expect(html.indexOf('aria-label="Productos destacados"')).toBeLessThan(html.indexOf('aria-label="Novedades"'));
-    expect(html.indexOf('aria-label="Novedades"')).toBeLessThan(html.indexOf('id="precios"'));
+    expect(html).toContain('<ul class="gondola">');
+    expect(html.indexOf('aria-label="Productos destacados"')).toBeLessThan(html.indexOf('<ul class="gondola">'));
+    expect(html.indexOf('<ul class="gondola">')).toBeLessThan(html.indexOf('id="precios"'));
     for (const product of SHOWCASE_PRODUCTS) {
       expect(html).toContain(`src="/productos/${product.slug}.webp" alt="${product.name} ${product.brand}"`);
+    }
+    for (const product of FEATURED_PRODUCTS) {
       expect(html).toContain(`<p class="vitrina__marca">${product.brand}</p><h3 class="vitrina__nombre">${product.name}</h3><p class="vitrina__bio">${product.story}</p>`);
+    }
+    for (const product of NEW_PRODUCTS) {
+      expect(html).toContain(`<span class="gondola__marca">${product.brand}</span><span class="gondola__nombre">${product.name}</span><span class="gondola__bio">${product.story}</span>`);
     }
   });
 
@@ -185,7 +192,8 @@ describe("Sitio público: página", () => {
     const showcases = html.slice(html.indexOf('<div class="vitrina"'), html.indexOf('id="precios"'));
     expect(showcases).not.toMatch(/\$\s?\d/);
     expect(showcases).not.toContain("vitrina__oferta");
-    expect(showcases.match(/Buscar en la lista de precios/g)).toHaveLength(SHOWCASE_PRODUCTS.length);
+    expect(showcases.match(/Buscar en la lista de precios/g)).toHaveLength(FEATURED_PRODUCTS.length);
+    expect(showcases.match(/Consultá en el local/g)).toHaveLength(NEW_PRODUCTS.length);
   });
 
   it("con el producto en la lista la vitrina muestra su precio y su stock de hoy", () => {
@@ -198,18 +206,17 @@ describe("Sitio público: página", () => {
 
   it("cada vitrina arranca en su primer producto y sólo ese queda a la vista de un lector de pantalla", () => {
     const html = render({});
-    expect(html.match(/class="vitrina__ficha vitrina__ficha--activa" aria-hidden="false"/g)).toHaveLength(2);
-    expect(html.match(/class="vitrina__ficha vitrina__ficha--oculta" aria-hidden="true"/g)).toHaveLength(SHOWCASE_PRODUCTS.length - 2);
+    expect(html.match(/class="vitrina__ficha vitrina__ficha--activa" aria-hidden="false"/g)).toHaveLength(1);
+    expect(html.match(/class="vitrina__ficha vitrina__ficha--oculta" aria-hidden="true"/g)).toHaveLength(FEATURED_PRODUCTS.length - 1);
     expect(html).toContain(`Producto 1 de ${FEATURED_PRODUCTS.length}: ${FEATURED_PRODUCTS[0]!.name}`);
-    expect(html).toContain(`Producto 1 de ${NEW_PRODUCTS.length}: ${NEW_PRODUCTS[0]!.name}`);
   });
 
   it("se puede cambiar de producto con flechas y con una miniatura por producto", () => {
     const html = render({});
-    expect(html.match(/aria-label="Producto anterior"/g)).toHaveLength(2);
-    expect(html.match(/aria-label="Producto siguiente"/g)).toHaveLength(2);
-    expect(html.match(/class="vitrina__miniatura"/g)).toHaveLength(SHOWCASE_PRODUCTS.length);
-    expect(html.match(/class="vitrina__miniatura" aria-label="[^"]+" aria-current="true"/g)).toHaveLength(2);
+    expect(html.match(/aria-label="Producto anterior"/g)).toHaveLength(1);
+    expect(html.match(/aria-label="Producto siguiente"/g)).toHaveLength(1);
+    expect(html.match(/class="vitrina__miniatura"/g)).toHaveLength(FEATURED_PRODUCTS.length);
+    expect(html.match(/class="vitrina__miniatura" aria-label="[^"]+" aria-current="true"/g)).toHaveLength(1);
   });
 
   it("la foto de la portada está en public/portada", () => {
