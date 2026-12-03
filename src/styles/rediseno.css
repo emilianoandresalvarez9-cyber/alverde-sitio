@@ -48,15 +48,14 @@ html:has(.sitio) { scrollbar-color: var(--sitio-hoja) transparent; }
 /* Trazo de tiza: tres pasadas punteadas del mismo verde, con grano, que se dibujan de izquierda
    a derecha (la máscara avanza y va descubriendo los puntitos). */
 .tiza { position: absolute; left: -3%; bottom: -0.2em; width: 106%; height: 0.38em; overflow: visible; }
-.tiza__pasada { fill: none; stroke: var(--sitio-hoja-clara); stroke-linecap: butt; }
-.tiza__pasada--1 { stroke-width: 11; }
-.tiza__pasada--2 { stroke-width: 6; opacity: 0.85; }
+.tiza__pasada { fill: none; stroke: var(--sitio-hoja-clara); stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.tiza__pasada--1 { stroke-width: 5; }
+.tiza__pasada--2 { stroke-width: 5; opacity: 0.85; }
 .tiza__revela { fill: none; stroke: #fff; stroke-width: 30; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: trazo 1100ms var(--ease-out) 900ms forwards; }
 @keyframes trazo { to { stroke-dashoffset: 0; } }
 .portada__dato { display: inline-flex; align-items: center; gap: 6px; margin: 0; font: 500 var(--texto-xs)/16px var(--fuente); opacity: 0.7; }
 .sitio__estado { font-size: var(--texto-xs); opacity: 0.75; }
 .sitio__estado .sitio__vivo, .portada__dato .sitio__vivo { width: 6px; height: 6px; }
-.portada__mosaico { display: none; }
 
 /* ---------- ScrollCraft, riel: los productos pasan de costado mientras se baja ---------- */
 .gondola-riel { overflow: hidden; padding-block: var(--esp-m); }
@@ -145,21 +144,17 @@ html:has(.sitio) { scrollbar-color: var(--sitio-hoja) transparent; }
   .barra-accion__lista { background: var(--sitio-lima); color: var(--sitio-bosque); }
   .barra-accion__wa { color: var(--sitio-lima); }
 }
-@media (max-width: 820px), (orientation: portrait) {
-  /* Celular y tableta (y toda pantalla vertical): el texto va ENCIMA de la foto. La foto se parte en dos esquinas (ingredientes de la
-     izquierda arriba, los de la derecha abajo) para que el centro vacío quede detrás del texto. */
+@media (max-width: 820px), (orientation: portrait) and (max-width: 1100px) {
+  /* Celular y tableta: una sola foto de fondo que llena la portada, y el texto encima. Se corre
+     hacia la izquierda para que se vean la avena, las almendras y los orejones enteros; un velo
+     lima suave detrás del texto lo mantiene legible. */
   .sitio__entrada:has(.portada--foto) { min-height: 100svh; }
   .portada--foto { position: relative; display: grid; place-items: center; padding: 0; }
-  .portada__foto { display: none; }
-  .portada--foto .portada__texto { position: relative; z-index: 1; padding: 96px var(--esp-m) 120px; }
-  .portada--foto .portada__texto::before { content: ""; position: absolute; inset: 12% -6%; z-index: -1; background: radial-gradient(closest-side, var(--sitio-foto-fondo) 55%, transparent); }
-  .portada__mosaico { position: absolute; inset: 0; z-index: 0; display: block; pointer-events: none; }
-  .portada__mosaico span { position: absolute; width: 62%; height: 36%; background: url("../assets/portada-granos-800.webp") no-repeat; background-size: auto 100%; }
-  .portada__mosaico span:first-child { left: 0; top: 0; background-position: left top; mask-image: linear-gradient(to right, #000 55%, transparent 95%), linear-gradient(to bottom, #000 70%, transparent); mask-composite: intersect; }
-  .portada__mosaico span:last-child { right: 0; bottom: 0; background-position: right bottom; mask-image: linear-gradient(to left, #000 55%, transparent 95%), linear-gradient(to top, #000 70%, transparent); mask-composite: intersect; }
+  .portada__foto { display: block; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 8% 50%; order: 0; margin: 0; }
+  .portada--foto .portada__texto { position: relative; z-index: 1; padding: 64px var(--esp-m) 112px; }
+  .portada--foto .portada__texto::before { content: ""; position: absolute; inset: -4% -12%; z-index: -1; background: radial-gradient(closest-side, color-mix(in srgb, var(--sitio-foto-fondo) 88%, transparent) 60%, transparent); }
 }
 @media (max-width: 520px) {
-  .portada__mosaico span { height: 25%; width: 72%; }
   .portada--foto .portada__texto { padding-top: 120px; }
 }
 @keyframes barra-entra { from { transform: translateY(140%); } }
