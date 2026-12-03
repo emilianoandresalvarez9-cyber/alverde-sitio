@@ -25,7 +25,6 @@ export function PhotoHero({ title, children }: { title: ReactNode; children: Rea
         decoding="async"
         fetchPriority="high"
       />
-      <div className="portada__mosaico" aria-hidden="true"><span /><span /></div>
       <div className="portada__texto">
         <h1 className="portada__titulo" id="sitio-titulo">{title}</h1>
         {children}
