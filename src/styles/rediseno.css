@@ -57,17 +57,6 @@ html:has(.sitio) { scrollbar-color: var(--sitio-hoja) transparent; }
 .sitio__estado { font-size: var(--texto-xs); opacity: 0.75; }
 .sitio__estado .sitio__vivo, .portada__dato .sitio__vivo { width: 6px; height: 6px; }
 
-/* ---------- ScrollCraft, riel: los productos pasan de costado mientras se baja ---------- */
-.gondola-riel { overflow: hidden; padding-block: var(--esp-m); }
-.gondola-riel__pista { display: flex; gap: clamp(24px, 4vw, 64px); width: max-content; padding-inline: var(--esp-m); }
-.gondola-riel__foto { width: clamp(110px, 13vw, 180px); aspect-ratio: 1; object-fit: contain; filter: drop-shadow(0 14px 14px var(--sitio-sombra-producto)); }
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .gondola-riel__pista { animation: riel linear both; animation-timeline: view(); animation-range: cover 0% cover 100%; }
-  }
-}
-@keyframes riel { from { transform: translateX(0); } to { transform: translateX(-40%); } }
-
 /* ---------- ScrollCraft, momento: la banda se oscurece y la frase se enciende al bajar ---------- */
 .declaracion { padding-block: clamp(64px, 10vw, 140px); background: var(--sitio-bosque); }
 .declaracion__texto { margin: 0; max-width: 20ch; font: 500 clamp(32px, 5vw, 68px)/1.06 var(--sitio-titulos); font-variation-settings: var(--sitio-suave); letter-spacing: -0.025em; text-wrap: balance; color: var(--sitio-crema); }
@@ -161,7 +150,6 @@ html:has(.sitio) { scrollbar-color: var(--sitio-hoja) transparent; }
 
 @media (prefers-reduced-motion: reduce) {
   .tiza__revela { stroke-dashoffset: 0; }
-  .gondola-riel__pista { transform: none !important; }
 }
 
 /* ---------- Emil: la portada entra renglón por renglón, con un desenfoque que se aclara ---------- */

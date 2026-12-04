@@ -9,7 +9,7 @@ import { NoveltyGrid } from "../modules/storefront/NoveltyGrid";
 import { fetchShowcases } from "../modules/storefront/api";
 import { productForShowcase, withFallback, type Showcases } from "../modules/storefront/showcase";
 import { env } from "../shared/config/env";
-import { FEATURED_PRODUCTS, NEW_PRODUCTS, SHOWCASE_PRODUCTS, featuredPhotoSrc, OPENING_HOURS, STAFF_URL, PHONE_DISPLAY, WHATSAPP_GREETING, telHref, whatsappHref, type FeaturedProduct } from "../modules/storefront/shopInfo";
+import { FEATURED_PRODUCTS, NEW_PRODUCTS, OPENING_HOURS, STAFF_URL, PHONE_DISPLAY, WHATSAPP_GREETING, telHref, whatsappHref, type FeaturedProduct } from "../modules/storefront/shopInfo";
 import {
   EMPTY_PRICE_FILTERS,
   availabilityNote,
@@ -124,14 +124,6 @@ export function PublicPricesPage() {
       </div>
 
       <main className="sitio__contenido">
-        <section className="gondola-riel" aria-label="Algunos productos del local">
-          <div className="gondola-riel__pista">
-            {[...SHOWCASE_PRODUCTS, ...SHOWCASE_PRODUCTS].map((product, i) => (
-              <img key={i} className="gondola-riel__foto" src={featuredPhotoSrc(product)} alt={i < SHOWCASE_PRODUCTS.length ? `${product.name} ${product.brand}` : ""} loading="lazy" draggable={false} />
-            ))}
-          </div>
-        </section>
-
         <section className="declaracion" aria-label="Cómo funciona la lista">
           <div className="sitio__ancho">
           <p className="declaracion__texto">
