@@ -34,6 +34,23 @@ export const STAFF_URL: string = (import.meta.env.VITE_SISTEMA_URL as string | u
 
 export const WHATSAPP_GREETING = "Hola, Alverde. Quería hacer una consulta.";
 
+/** Mensaje de «Pedir por WhatsApp» de un producto: el cliente lo pasa a buscar al local. */
+export function productOrderMessage(name: string, brand?: string | null): string {
+  return `Hola, Alverde. Quería pedir ${name}${brand ? ` (${brand})` : ""}. ¿Lo tienen para pasar a buscar?`;
+}
+
+/**
+ * Dirección de la Casa central, como la publica el sistema (public_branches). Se muestra mientras
+ * llega la de la base y queda escrita en el HTML para los buscadores.
+ */
+export const MAIN_BRANCH = { id: "casa-central", name: "Casa central", address: "Estero Bellaco 433 (Ciudadela)" } as const;
+
+/** «Cómo llegar»: abre Google Maps (o la app) con la dirección. «Calle 123 (Barrio)» → «Calle 123, Barrio». */
+export function mapsHref(address: string): string {
+  const place = `${address.replace(/\s*\(([^)]*)\)/, ", $1")}, Buenos Aires, Argentina`;
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place)}`;
+}
+
 export type FeaturedProduct = {
   /** Nombre del archivo de foto en /productos/<slug>.webp (ver public/productos/LEEME.txt). */
   slug: string;

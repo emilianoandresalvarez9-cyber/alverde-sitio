@@ -9,7 +9,8 @@ import { NoveltyGrid } from "../modules/storefront/NoveltyGrid";
 import { fetchShowcases } from "../modules/storefront/api";
 import { productForShowcase, withFallback, type Showcases } from "../modules/storefront/showcase";
 import { env } from "../shared/config/env";
-import { FEATURED_PRODUCTS, NEW_PRODUCTS, SHOWCASE_PRODUCTS, featuredPhotoSrc, OPENING_HOURS, STAFF_URL, PHONE_DISPLAY, WHATSAPP_GREETING, telHref, whatsappHref, type FeaturedProduct } from "../modules/storefront/shopInfo";
+import { FEATURED_PRODUCTS, MAIN_BRANCH, NEW_PRODUCTS, SHOWCASE_PRODUCTS, featuredPhotoSrc, mapsHref, OPENING_HOURS, STAFF_URL, PHONE_DISPLAY, WHATSAPP_GREETING, productOrderMessage, telHref, whatsappHref, type FeaturedProduct } from "../modules/storefront/shopInfo";
+import { RUBROS, rubroPath, type Rubro } from "../modules/storefront/rubros";
 import {
   EMPTY_PRICE_FILTERS,
   availabilityNote,
@@ -28,9 +29,10 @@ import {
  * lee como la de un local: por rubro, con el precio a la derecha, y avisa sólo lo que no es
  * normal (quedan pocas, no hay). No pide sesión y muestra sólo lo que la base publica (RNF-04).
  */
-export function PublicPricesPage() {
+export function PublicPricesPage({ rubro }: { rubro?: Rubro } = {}) {
   const { products, branches, branchId, setBranchId, isLoading, failed, updatedAt, now, changed } = usePriceList();
-  const [filters, setFiltersState] = useState<PriceListFilters>(EMPTY_PRICE_FILTERS);
+  // En una página de rubro (/rubros/<slug>/) la lista arranca filtrada por ese rubro.
+  const [filters, setFiltersState] = useState<PriceListFilters>(rubro ? { ...EMPTY_PRICE_FILTERS, category: rubro.name } : EMPTY_PRICE_FILTERS);
   // Marca dónde empiezan los filtros (que después se quedan pegados arriba al bajar).
   const listTop = useRef<HTMLDivElement>(null);
   /**
@@ -51,6 +53,10 @@ export function PublicPricesPage() {
     fetchShowcases(env.supabaseUrl).then((loaded) => { if (alive) setShowcases(loaded); }, () => undefined);
     return () => { alive = false; };
   }, []);
+  // Quien llega desde Google a una página de rubro viene por la lista: se la mostramos de entrada.
+  useEffect(() => {
+    if (rubro && !window.location.hash) document.getElementById("precios")?.scrollIntoView({ block: "start" });
+  }, [rubro]);
   // «Hoy, sábado, abrimos…» se calcula en el navegador: la página se prerenderiza en la build.
   const [today, setToday] = useState("Abrimos todos los días.");
   useEffect(() => { setToday(todayLine()); }, []);
@@ -61,7 +67,9 @@ export function PublicPricesPage() {
   const visible = filterProducts(products, filters);
   const groups = groupByCategory(visible);
   const currentBranch = branches.find((b) => b.id === branchId) ?? branches[0];
-  const located = branches.filter((b) => b.address);
+  // Mientras llega la base (y en el HTML que leen los buscadores), la dirección de la Casa central.
+  const fromBase = branches.filter((b): b is typeof b & { address: string } => Boolean(b.address));
+  const located = fromBase.length > 0 ? fromBase : [MAIN_BRANCH];
   const live = updatedAt !== null && !failed;
   const whatsapp = whatsappHref(WHATSAPP_GREETING);
   // Las vitrinas muestran el precio y el stock de hoy del producto, si el local lo tiene cargado.
@@ -156,7 +164,7 @@ export function PublicPricesPage() {
 
         <section className="sitio__ancho sitio__seccion" id="precios" aria-labelledby="precios-titulo">
           <div className="sitio__encabezado">
-            <h2 className="sitio__subtitulo" id="precios-titulo">Lista de precios</h2>
+            <h2 className="sitio__subtitulo" id="precios-titulo">{rubro ? `${rubro.name}: precios de hoy` : "Lista de precios"}</h2>
             <p className="sitio__estado" role="status">
               <span className={live ? "sitio__vivo" : "sitio__vivo sitio__vivo--sin"} aria-hidden="true" />
               {updatedAt === null
@@ -270,16 +278,18 @@ export function PublicPricesPage() {
               <a className="contacto__telefono" href={telHref()}><Icon name="call" />{PHONE_DISPLAY}</a>
               <a className="contacto__whatsapp" href={whatsapp} target="_blank" rel="noopener noreferrer">Escribinos por WhatsApp</a>
             </div>
-            {located.length > 0 && (
-              <div className="contacto__bloque">
-                <h3 className="contacto__rotulo">Dónde estamos</h3>
-                <ul className="contacto__lugares">
-                  {located.map((b) => (
-                    <li key={b.id}><strong>{b.name}</strong><span>{b.address}</span></li>
-                  ))}
-                </ul>
-              </div>
-            )}
+            <div className="contacto__bloque">
+              <h3 className="contacto__rotulo">Dónde estamos</h3>
+              <ul className="contacto__lugares">
+                {located.map((b) => (
+                  <li key={b.id}>
+                    <strong>{b.name}</strong>
+                    <span>{b.address}</span>
+                    <a className="contacto__llegar" href={mapsHref(b.address)} target="_blank" rel="noopener noreferrer">Cómo llegar</a>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
           </div>
         </section>
@@ -298,6 +308,9 @@ export function PublicPricesPage() {
             Los precios pueden cambiar sin aviso. La disponibilidad es orientativa: consultá en el local
             o al <a href={telHref()}>{PHONE_DISPLAY}</a>.
           </p>
+          <nav className="sitio__pie-rubros" aria-label="Rubros">
+            {RUBROS.map((r) => <a key={r.slug} href={rubroPath(r)} aria-current={r.slug === rubro?.slug ? "page" : undefined}>{r.name}</a>)}
+          </nav>
           <div className="sitio__pie-enlaces">
             <ThemeToggle />
             <a href={STAFF_URL}>Ingreso del personal</a>
@@ -347,6 +360,8 @@ function PriceRows({ product, changed }: { product: PublicProduct; changed: Read
       <p className="renglon__producto">
         <span className="renglon__nombre">{product.name}</span>
         {product.brand && <span className="renglon__marca">{product.brand}</span>}
+        <a className="renglon__pedir" href={whatsappHref(productOrderMessage(product.name, product.brand))} target="_blank" rel="noopener noreferrer"
+          aria-label={`Pedir ${product.name} por WhatsApp`}>Pedir por WhatsApp</a>
       </p>
       <ul className="renglon__presentaciones">
         {product.presentations.map((presentation) => {

@@ -349,3 +349,13 @@ html:has(.sitio) { scroll-behavior: smooth; }
   html:has(.sitio) { scroll-behavior: auto; }
   .sitio *, .sitio *::after { animation: none !important; transition: none !important; }
 }
+
+/* Visibilidad (04/12/2026): pedir por WhatsApp, cómo llegar y rubros en el pie. Discretos: el precio sigue siendo lo principal. */
+.renglon__pedir { margin-left: auto; color: var(--sitio-hoja); font: 600 var(--texto-s)/20px var(--fuente); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+.renglon__pedir:hover { text-decoration-thickness: 2px; }
+.renglon__pedir:focus-visible, .vitrina__pedir:focus-visible, .contacto__llegar:focus-visible, .sitio__pie-rubros a:focus-visible { outline: 2px solid var(--sitio-hoja); outline-offset: 3px; }
+.vitrina__pedir { display: inline-block; margin-top: var(--esp-s); color: inherit; font: 500 var(--texto-s)/1.3 var(--fuente); text-underline-offset: 4px; }
+.contacto__llegar { align-self: flex-start; margin-top: var(--esp-xs); color: inherit; font: 600 var(--texto-s)/1.4 var(--fuente); text-underline-offset: 4px; }
+.sitio__pie-rubros { display: flex; flex-wrap: wrap; gap: var(--esp-xs) var(--esp-m); flex-basis: 100%; font: 400 var(--texto-s)/1.6 var(--fuente); }
+.sitio__pie-rubros a { color: var(--sitio-pie-suave); text-decoration: none; }
+.sitio__pie-rubros a:hover, .sitio__pie-rubros a[aria-current="page"] { text-decoration: underline; text-underline-offset: 3px; }
