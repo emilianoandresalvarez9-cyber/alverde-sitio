@@ -9,7 +9,7 @@ import { NoveltyGrid } from "../modules/storefront/NoveltyGrid";
 import { fetchShowcases } from "../modules/storefront/api";
 import { productForShowcase, withFallback, type Showcases } from "../modules/storefront/showcase";
 import { env } from "../shared/config/env";
-import { FEATURED_PRODUCTS, MAIN_BRANCH, NEW_PRODUCTS, SHOWCASE_PRODUCTS, featuredPhotoSrc, mapsHref, OPENING_HOURS, STAFF_URL, PHONE_DISPLAY, WHATSAPP_GREETING, productOrderMessage, telHref, whatsappHref, type FeaturedProduct } from "../modules/storefront/shopInfo";
+import { FEATURED_PRODUCTS, MAIN_BRANCH, NEW_PRODUCTS, mapsHref, OPENING_HOURS, STAFF_URL, PHONE_DISPLAY, WHATSAPP_GREETING, productOrderMessage, telHref, whatsappHref, type FeaturedProduct } from "../modules/storefront/shopInfo";
 import { RUBROS, rubroPath, type Rubro } from "../modules/storefront/rubros";
 import {
   EMPTY_PRICE_FILTERS,
@@ -132,14 +132,6 @@ export function PublicPricesPage({ rubro }: { rubro?: Rubro } = {}) {
       </div>
 
       <main className="sitio__contenido">
-        <section className="gondola-riel" aria-label="Algunos productos del local">
-          <div className="gondola-riel__pista">
-            {[...SHOWCASE_PRODUCTS, ...SHOWCASE_PRODUCTS].map((product, i) => (
-              <img key={i} className="gondola-riel__foto" src={featuredPhotoSrc(product)} alt={i < SHOWCASE_PRODUCTS.length ? `${product.name} ${product.brand}` : ""} loading="lazy" draggable={false} />
-            ))}
-          </div>
-        </section>
-
         <section className="declaracion" aria-label="Cómo funciona la lista">
           <div className="sitio__ancho">
           <p className="declaracion__texto">
