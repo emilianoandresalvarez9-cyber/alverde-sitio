@@ -4,6 +4,7 @@ import type { Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import { findSecretKeys, isSecretSupabaseKey } from "./src/shared/config/secretKeys";
 import { headersFile, inlineScriptHashes } from "./scripts/securityHeaders";
+import { jsonLdScript, localBusiness, robotsTxt, sitemapXml } from "./scripts/seo";
 
 /**
  * Credenciales: las variables `VITE_*` quedan escritas en el JavaScript publicado. Si alguien
@@ -72,16 +73,45 @@ export const DEFAULT_SITIO_URL = "https://alverde-sitio.pages.dev";
  * Facebook e Instagram sólo leen imágenes con la dirección completa. Si el sitio pasa a un
  * dominio propio, se cambia con la variable VITE_SITIO_URL sin tocar el código.
  */
+export function resolveSiteUrl(value: unknown): string {
+  if (typeof value === "string" && /^https:\/\/[^\s"<>]+$/.test(value.trim())) return value.trim().replace(/\/+$/, "");
+  return DEFAULT_SITIO_URL;
+}
+
 export function siteUrl(): Plugin {
   let url = DEFAULT_SITIO_URL;
   return {
     name: "alverde-site-url",
     configResolved(config) {
-      const value = config.env.VITE_SITIO_URL;
-      if (typeof value === "string" && /^https:\/\/[^\s"<>]+$/.test(value.trim())) url = value.trim().replace(/\/+$/, "");
+      url = resolveSiteUrl(config.env.VITE_SITIO_URL);
     },
     transformIndexHtml(html) {
       return html.replaceAll("%SITIO_URL%", url);
+    }
+  };
+}
+
+/**
+ * Para Google y los buscadores (scripts/seo.ts): la ficha del local en JSON-LD dentro del <head>,
+ * y robots.txt y sitemap.xml en la raíz de la build, con la dirección pública del sitio.
+ */
+export function seo(): Plugin {
+  let url = DEFAULT_SITIO_URL;
+  let isSsr = false;
+  return {
+    name: "alverde-seo",
+    apply: "build",
+    configResolved(config) {
+      url = resolveSiteUrl(config.env.VITE_SITIO_URL);
+      isSsr = Boolean(config.build.ssr);
+    },
+    transformIndexHtml(html) {
+      return html.replace("</head>", `  ${jsonLdScript(localBusiness(url))}\n  </head>`);
+    },
+    generateBundle() {
+      if (isSsr) return;
+      this.emitFile({ type: "asset", fileName: "robots.txt", source: robotsTxt(url) });
+      this.emitFile({ type: "asset", fileName: "sitemap.xml", source: sitemapXml(url, new Date()) });
     }
   };
 }
@@ -92,5 +122,5 @@ export default defineConfig(({ isSsrBuild }) => ({
   test: {
     exclude: ["**/node_modules/**", "**/dist/**"]
   },
-  plugins: [react(), siteUrl(), noSecretKeysInBundle(), securityHeaders()]
+  plugins: [react(), siteUrl(), seo(), noSecretKeysInBundle(), securityHeaders()]
 }));

@@ -237,7 +237,8 @@ describe("Sitio público: página", () => {
     for (const tag of ["og:title", "og:description", "og:image", "og:url", "twitter:card"]) expect(html, tag).toContain(tag);
     expect(html).toContain('content="%SITIO_URL%/portada/compartir.jpg"');
     expect(existsSync(join(root, "public/portada/compartir.jpg"))).toBe(true);
-    expect(read("public/robots.txt")).toMatch(/Allow: \//);
+    // robots.txt y sitemap.xml los arma la build (scripts/seo.ts, probado en seo.test.ts).
+    expect(existsSync(join(root, "public/robots.txt"))).toBe(false);
   });
 
   it("la build escribe la página en el HTML y el navegador la toma sin rehacerla", () => {
