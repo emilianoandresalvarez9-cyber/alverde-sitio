@@ -7,6 +7,7 @@
  * importar acá porque lee import.meta.env, que en la build no existe: shopInfo.test.ts compara
  * los dos para que no se desfasen. Tienen que coincidir con la ficha de Google Business Profile.
  */
+import { RUBROS, rubroPath } from "../src/modules/storefront/rubros";
 
 export const SHOP = {
   name: "Alverde",
@@ -30,10 +31,7 @@ export const SHOP = {
 } as const;
 
 /** Rubros de la lista de precios, para «qué vende» el local. */
-const CATEGORIES = [
-  "Frutos secos", "Semillas", "Legumbres y cereales", "Harinas", "Aceites", "Infusiones",
-  "Endulzantes", "Barras y snacks", "Chocolates y golosinas", "Untables", "Bebidas", "Refrigerados"
-];
+const CATEGORIES = RUBROS.map((r) => r.name);
 
 /** Ficha del local en schema.org: Google la usa para entender qué es, dónde está y cuándo abre. */
 export function localBusiness(siteUrl: string): Record<string, unknown> {
@@ -75,12 +73,14 @@ export function robotsTxt(siteUrl: string): string {
   return ["User-agent: *", "Allow: /", "", `Sitemap: ${siteUrl}/sitemap.xml`, ""].join("\n");
 }
 
-/** Una sola página: la portada. La fecha es la de la build (cada publicación cambia la lista). */
+/** La portada y una página por rubro. La fecha es la de la build (cada publicación cambia la lista). */
 export function sitemapXml(siteUrl: string, lastmod: Date): string {
+  const day = lastmod.toISOString().slice(0, 10);
+  const paths = ["/", ...RUBROS.map(rubroPath)];
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-    `  <url><loc>${siteUrl}/</loc><lastmod>${lastmod.toISOString().slice(0, 10)}</lastmod><changefreq>daily</changefreq></url>`,
+    ...paths.map((path) => `  <url><loc>${siteUrl}${path}</loc><lastmod>${day}</lastmod><changefreq>daily</changefreq></url>`),
     "</urlset>",
     ""
   ].join("\n");

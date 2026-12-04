@@ -6,6 +6,7 @@ import type { PriceListState } from "../../src/modules/storefront/usePriceList";
 import { groupProducts } from "../../src/modules/storefront/priceList";
 import { HERO_PHOTO, HERO_PHOTO_MEDIUM, HERO_PHOTO_SMALL, HERO_SRCSET } from "../../src/modules/storefront/PhotoHero";
 import { FEATURED_PRODUCTS, NEW_PRODUCTS, SHOWCASE_PRODUCTS } from "../../src/modules/storefront/shopInfo";
+import { RUBROS, type Rubro } from "../../src/modules/storefront/rubros";
 
 /**
  * Sitio público: identidad propia (lima, logo escrito a mano y foto de portada) sin romper las reglas del sistema.
@@ -74,9 +75,9 @@ const rows = [
   { presentation_id: "c2", product_id: "f1", product_name: "Almendras", brand_name: "Del local", category_name: "Frutos secos", presentation_name: "Granel", sold_by_weight: true, price: 14.8, availability: "ultimas" },
   { presentation_id: "c3", product_id: "f2", product_name: "Yerba", brand_name: null, category_name: null, presentation_name: "Paquete 500 g", sold_by_weight: false, price: 3200.5, availability: "sin_stock" }
 ];
-const render = (patch: Partial<PriceListState>) => {
+const render = (patch: Partial<PriceListState>, rubro?: Rubro) => {
   state.current = { ...base, ...patch };
-  return renderToStaticMarkup(<PublicPricesPage />);
+  return renderToStaticMarkup(<PublicPricesPage rubro={rubro} />);
 };
 
 const siteCss = stripComments(read("src/styles/storefront.css"));
@@ -131,9 +132,36 @@ describe("Sitio público: página", () => {
     expect(html).toMatch(/<select[^>]*><option value="b1" selected="">Centro<\/option><option value="b2">Norte<\/option><\/select>/);
     expect(html).toMatch(/<h3 class="contacto__rotulo">Dónde estamos<\/h3>/);
     expect(html).not.toContain("sucursal Centro");
-    expect(html).toMatch(/<li><strong>Centro<\/strong><span>San Martín 100<\/span><\/li>/);
+    expect(html).toMatch(/<li><strong>Centro<\/strong><span>San Martín 100<\/span><a class="contacto__llegar" href="https:\/\/www\.google\.com\/maps\/search\/\?api=1&amp;query=San%20Mart%C3%ADn%20100%2C%20Buenos%20Aires%2C%20Argentina" target="_blank" rel="noopener noreferrer">Cómo llegar<\/a><\/li>/);
     expect(html).not.toMatch(/<strong>Norte<\/strong>/);
     expect(render({ products: groupProducts(rows), branches: [{ id: "b1", name: "Centro", address: null }] })).not.toContain("<select");
+  });
+
+  it("sin sucursales de la base (y en el HTML de la build) muestra la Casa central con «Cómo llegar»", () => {
+    const html = render({ branches: [] });
+    expect(html).toMatch(/<li><strong>Casa central<\/strong><span>Estero Bellaco 433 \(Ciudadela\)<\/span><a class="contacto__llegar" href="[^"]*query=Estero%20Bellaco%20433%2C%20Ciudadela%2C%20Buenos%20Aires%2C%20Argentina"/);
+  });
+
+  it("cada producto de la lista y de Destacados tiene «Pedir por WhatsApp» con el mensaje escrito", () => {
+    const html = render({ products: groupProducts(rows) });
+    expect(html).toContain('<a class="renglon__pedir" href="https://wa.me/5491168032383?text=Hola%2C%20Alverde.%20Quer%C3%ADa%20pedir%20Almendras%20(Del%20local).%20%C2%BFLo%20tienen%20para%20pasar%20a%20buscar%3F"');
+    expect(html).toContain("Quer%C3%ADa%20pedir%20Yerba.%20");
+    expect(html.match(/class="vitrina__pedir"/g)).toHaveLength(FEATURED_PRODUCTS.length);
+  });
+
+  it("el pie enlaza una página por rubro", () => {
+    const html = render({});
+    const links = [...html.matchAll(/<nav class="sitio__pie-rubros" aria-label="Rubros">(.*?)<\/nav>/g)][0]?.[1] ?? "";
+    expect([...links.matchAll(/href="([^"]+)"/g)].map((m) => m[1])).toEqual(RUBROS.map((r) => `/rubros/${r.slug}/`));
+  });
+
+  it("en una página de rubro la lista arranca filtrada y el título lo nombra", () => {
+    const frutos = RUBROS.find((r) => r.slug === "frutos-secos")!;
+    const html = render({ products: groupProducts(rows) }, frutos);
+    expect(html).toContain('<h2 class="sitio__subtitulo" id="precios-titulo">Frutos secos: precios de hoy</h2>');
+    expect(html).toContain("Almendras");
+    expect(html).not.toContain('<span class="renglon__nombre">Yerba</span>');
+    expect(html).toMatch(/<a href="\/rubros\/frutos-secos\/" aria-current="page">Frutos secos<\/a>/);
   });
 
   it("muestra horarios, teléfono y WhatsApp del local", () => {
@@ -142,7 +170,7 @@ describe("Sitio público: página", () => {
     expect(html).toMatch(/<dt>Domingos y feriados<\/dt><dd>9 a 14 h<\/dd>/);
     expect(html).toContain('href="tel:+5491168032383"');
     expect(html).toContain("+54 9 11 6803-2383");
-    expect(html.match(/href="https:\/\/wa\.me\/5491168032383\?text=[^"]+" target="_blank" rel="noopener noreferrer"/g)).toHaveLength(3);
+    expect(html.match(/href="https:\/\/wa\.me\/5491168032383\?text=Hola%2C%20Alverde\.%20Quer%C3%ADa%20hacer%20una%20consulta\." target="_blank" rel="noopener noreferrer"/g)).toHaveLength(3);
     // Arriba de todo, antes de la portada: horario y teléfono a la vista.
     expect(html.indexOf('class="sitio__aviso"')).toBeLessThan(html.indexOf('class="portada'));
     expect(html).toMatch(/<div class="sitio__ancho sitio__aviso-fila"><p><span>Lunes a sábado, 9 a 21 h<\/span><span>Domingos y feriados, 9 a 14 h<\/span><\/p><a href="tel:\+5491168032383">/);

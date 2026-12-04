@@ -39,6 +39,7 @@ describe("lo que leen los buscadores", () => {
   it("sitemap.xml lista la portada con la fecha de la build", () => {
     const xml = sitemapXml(URL_SITIO, new Date("2026-12-04T10:00:00Z"));
     expect(xml).toContain(`<loc>${URL_SITIO}/</loc>`);
+    expect(xml).toContain(`<loc>${URL_SITIO}/rubros/frutos-secos/</loc>`);
     expect(xml).toContain("<lastmod>2026-12-04</lastmod>");
   });
 });
