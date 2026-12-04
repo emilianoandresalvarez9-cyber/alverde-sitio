@@ -31,3 +31,18 @@ describe("datos del local en el sitio público", () => {
     for (const slug of slugs) expect(readme).toContain(`${slug}.webp`);
   });
 });
+
+describe("cómo llegar, pedir y rubros", () => {
+  it("«Cómo llegar» abre Google Maps con la dirección sin paréntesis", async () => {
+    const { mapsHref } = await import("./shopInfo");
+    expect(mapsHref("Estero Bellaco 433 (Ciudadela)")).toBe("https://www.google.com/maps/search/?api=1&query=Estero%20Bellaco%20433%2C%20Ciudadela%2C%20Buenos%20Aires%2C%20Argentina");
+  });
+
+  it("las direcciones de rubro se reconocen con o sin barra final, y las desconocidas no", async () => {
+    const { rubroFromPath } = await import("./rubros");
+    expect(rubroFromPath("/rubros/harinas/")?.name).toBe("Harinas");
+    expect(rubroFromPath("/rubros/harinas")?.name).toBe("Harinas");
+    expect(rubroFromPath("/rubros/otra-cosa/")).toBeUndefined();
+    expect(rubroFromPath("/")).toBeUndefined();
+  });
+});

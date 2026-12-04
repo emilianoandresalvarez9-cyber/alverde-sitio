@@ -1,6 +1,6 @@
 import { type CSSProperties, type KeyboardEvent, type PointerEvent, useEffect, useRef, useState } from "react";
 import { Icon } from "../../shared/ui";
-import { featuredPhotoSrc, type FeaturedProduct } from "./shopInfo";
+import { featuredPhotoSrc, productOrderMessage, whatsappHref, type FeaturedProduct } from "./shopInfo";
 import type { LiveOffer } from "./priceList";
 
 /** Cuánto hay que arrastrar la foto para pasar de producto, en px. */
@@ -141,6 +141,8 @@ export function ProductShowcase({ label, products, offerFor, offersLoading = fal
                 <a className="vitrina__enlace" href="#precios" tabIndex={position === shown ? undefined : -1} onClick={() => onSeeInList(product)}>
                   {offer || offersLoading ? "Ver en la lista de precios" : "Buscar en la lista de precios"}
                 </a>
+                <a className="vitrina__pedir" href={whatsappHref(productOrderMessage(product.name, product.brand))} target="_blank" rel="noopener noreferrer"
+                  tabIndex={position === shown ? undefined : -1}>Pedir por WhatsApp</a>
               </div>
             </article>
           );
