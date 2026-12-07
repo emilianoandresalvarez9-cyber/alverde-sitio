@@ -21,6 +21,7 @@ import {
   groupByCategory,
   priceText,
   type PriceListFilters,
+  productPhotoUrl,
   type PublicProduct
 } from "../modules/storefront/priceList";
 
@@ -348,7 +349,11 @@ function PriceListSkeleton() {
 /** Un producto en la lista: su nombre y, debajo, cada presentación con el precio a la derecha. */
 function PriceRows({ product, changed }: { product: PublicProduct; changed: ReadonlySet<string> }) {
   return (
-    <li className="renglon">
+    <li className={product.photoPath ? "renglon renglon--foto" : "renglon"}>
+      {product.photoPath && (
+        <img className="renglon__foto" src={productPhotoUrl(env.supabaseUrl, product.photoPath)} alt="" loading="lazy" decoding="async" width={72} height={72} />
+      )}
+      <div className="renglon__cuerpo">
       <p className="renglon__producto">
         <span className="renglon__nombre">{product.name}</span>
         {product.brand && <span className="renglon__marca">{product.brand}</span>}
@@ -370,6 +375,7 @@ function PriceRows({ product, changed }: { product: PublicProduct; changed: Read
           );
         })}
       </ul>
+      </div>
     </li>
   );
 }
