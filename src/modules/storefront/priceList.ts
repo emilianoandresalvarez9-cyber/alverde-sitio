@@ -17,6 +17,8 @@ export type PriceRow = {
   sold_by_weight: boolean;
   price: number | string;
   availability: string;
+  /** Ruta de la foto del producto en el bucket «productos» (vista previa: columna nueva). */
+  photo_path?: string | null;
 };
 
 export type PublicPresentation = {
@@ -32,8 +34,24 @@ export type PublicProduct = {
   name: string;
   brand: string | null;
   category: string | null;
+  /** Ruta de la foto en el bucket «productos», si la cargó Administración. */
+  photoPath: string | null;
   presentations: PublicPresentation[];
 };
+
+/** Las rutas que guarda Administración: carpeta del producto y archivo, sin «..» ni barras al inicio. */
+const SAFE_PHOTO_PATH = /^[a-z0-9][a-z0-9/_.-]{0,199}$/;
+
+/** Ruta usable o null: se descartan rutas raras (con «..» o barras dobles). */
+export function safePhotoPath(path: string | null | undefined): string | null {
+  if (!path || !SAFE_PHOTO_PATH.test(path) || /(^|\/)\.\.?(\/|$)/.test(path) || path.includes("//")) return null;
+  return path;
+}
+
+/** URL pública de la foto de un producto (bucket «productos»). */
+export function productPhotoUrl(supabaseUrl: string, path: string): string {
+  return `${supabaseUrl.replace(/\/+$/, "")}/storage/v1/object/public/productos/${path.split("/").map(encodeURIComponent).join("/")}`;
+}
 
 export type PublicBranch = { id: string; name: string; address: string | null };
 
@@ -50,7 +68,7 @@ export function groupProducts(rows: readonly PriceRow[]): PublicProduct[] {
     if (!Number.isFinite(price) || price <= 0) continue;
     let product = byId.get(row.product_id);
     if (!product) {
-      product = { id: row.product_id, name: row.product_name, brand: row.brand_name || null, category: row.category_name || null, presentations: [] };
+      product = { id: row.product_id, name: row.product_name, brand: row.brand_name || null, category: row.category_name || null, photoPath: safePhotoPath(row.photo_path), presentations: [] };
       byId.set(row.product_id, product);
     }
     product.presentations.push({

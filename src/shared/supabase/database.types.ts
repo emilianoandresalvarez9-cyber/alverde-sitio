@@ -26,6 +26,7 @@ export type Database = {
           sold_by_weight: boolean;
           price: number;
           availability: string;
+          photo_path: string | null;
         }[];
       };
       public_showcase: {

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   EMPTY_PRICE_FILTERS,
+  productPhotoUrl,
   UNCATEGORIZED,
   availabilityBadge,
   availabilityNote,
@@ -153,7 +154,7 @@ describe("groupByCategory y availabilityNote: la lista como la de un local", () 
 
 describe("findProduct y liveOffer: lo que la vitrina toma de la lista", () => {
   const product = (name: string, brand: string | null, presentations: Array<[string, number, "disponible" | "ultimas" | "sin_stock", boolean?]>) => ({
-    id: name, name, brand, category: null,
+    id: name, name, brand, category: null, photoPath: null,
     presentations: presentations.map(([pname, price, availability, soldByWeight], i) => ({ id: `${name}-${i}`, name: pname, price, availability, soldByWeight: soldByWeight ?? false }))
   });
   const list = [
@@ -184,5 +185,17 @@ describe("findProduct y liveOffer: lo que la vitrina toma de la lista", () => {
     const agotado = product("Kombucha", null, [["Botella 1 L", 9000, "sin_stock"], ["Botella 330 ml", 3500, "sin_stock"]]);
     expect(liveOffer(agotado)).toEqual({ presentation: "Botella 330 ml", price: "$3.500", note: "Sin stock" });
     expect(liveOffer(null)).toBeNull();
+  });
+});
+
+describe("foto por producto", () => {
+  it("toma la foto de la fila y descarta rutas raras", () => {
+    const row = { presentation_id: "x", product_id: "p", product_name: "Tofu", brand_name: null, category_name: null, presentation_name: "Paquete", sold_by_weight: false, price: 10, availability: "disponible" };
+    expect(groupProducts([{ ...row, photo_path: "p/1.webp" }])[0]?.photoPath).toBe("p/1.webp");
+    expect(groupProducts([{ ...row, photo_path: "p/../../x.webp" }])[0]?.photoPath).toBeNull();
+    expect(groupProducts([row])[0]?.photoPath).toBeNull();
+  });
+  it("arma la URL pública del bucket «productos»", () => {
+    expect(productPhotoUrl("https://abc.supabase.co/", "p/1.webp")).toBe("https://abc.supabase.co/storage/v1/object/public/productos/p/1.webp");
   });
 });

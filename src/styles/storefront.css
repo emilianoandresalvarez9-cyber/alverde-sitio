@@ -359,3 +359,11 @@ html:has(.sitio) { scroll-behavior: smooth; }
 .sitio__pie-rubros { display: flex; flex-wrap: wrap; gap: var(--esp-xs) var(--esp-m); flex-basis: 100%; font: 400 var(--texto-s)/1.6 var(--fuente); }
 .sitio__pie-rubros a { color: var(--sitio-pie-suave); text-decoration: none; }
 .sitio__pie-rubros a:hover, .sitio__pie-rubros a[aria-current="page"] { text-decoration: underline; text-underline-offset: 3px; }
+
+/* Foto por producto en la lista de precios (vista previa). */
+.renglon--foto { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: var(--esp-m); align-items: start; }
+.renglon__foto { width: 72px; height: 72px; object-fit: contain; border-radius: 10px; background: var(--sitio-vidrio); padding: 4px; }
+@media (max-width: 480px) {
+  .renglon--foto { grid-template-columns: 56px minmax(0, 1fr); gap: var(--esp-s); }
+  .renglon__foto { width: 56px; height: 56px; }
+}

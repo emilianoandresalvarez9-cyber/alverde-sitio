@@ -44,7 +44,7 @@ describe("withFallback", () => {
 });
 
 describe("productForShowcase y la URL", () => {
-  const list = [{ id: "p1", name: "Tofu firme", brand: "Tofu Manía", category: null, presentations: [] }] as PublicProduct[];
+  const list = [{ id: "p1", name: "Tofu firme", brand: "Tofu Manía", category: null, photoPath: null, presentations: [] }] as PublicProduct[];
   it("busca por id cuando la ficha viene de la base, y por palabras si no", () => {
     expect(productForShowcase(list, toShowcases([row({})], URL).destacados[0]!)?.name).toBe("Tofu firme");
     expect(productForShowcase(list, toShowcases([row({ product_id: "otro" })], URL).destacados[0]!)).toBeNull();
