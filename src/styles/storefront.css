@@ -201,7 +201,7 @@
 .renglon__aviso { font: 600 var(--texto-s)/20px var(--fuente); color: var(--sitio-aviso); }
 .renglon__linea--sin_stock .renglon__aviso { color: var(--color-tinta-apagada); }
 .renglon__linea--sin_stock .precio { color: var(--color-tinta-apagada); text-decoration: line-through; }
-.renglon .precio { padding: 1px var(--esp-xs); margin-right: calc(var(--esp-xs) * -1); border-radius: 4px; font: 600 var(--texto-m)/1.4 var(--fuente); font-variant-numeric: tabular-nums; color: var(--color-tinta); }
+.renglon .precio, .modal .precio { padding: 1px var(--esp-xs); margin-right: calc(var(--esp-xs) * -1); border-radius: 4px; font: 600 var(--texto-m)/1.4 var(--fuente); font-variant-numeric: tabular-nums; color: var(--color-tinta); }
 .sitio__precio--cambio { animation: sitio-destello 2.4s ease-out; }
 
 /* ---------- Vitrina: un producto por vez, foto a la izquierda y texto a la derecha ---------- */
@@ -367,3 +367,19 @@ html:has(.sitio) { scroll-behavior: smooth; }
   .renglon--foto { grid-template-columns: 56px minmax(0, 1fr); gap: var(--esp-s); }
   .renglon__foto { width: 56px; height: 56px; }
 }
+
+/* Entrar a un producto: todo el renglón es la zona de toque del nombre; «Pedir por WhatsApp» queda encima. */
+.renglon { position: relative; }
+.renglon__abrir { display: inline-flex; align-items: baseline; flex-wrap: wrap; gap: 0 var(--esp-s); padding: 0; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; }
+.renglon__abrir::after { content: ""; position: absolute; inset: 0; border-radius: 6px; }
+.renglon__abrir:hover .renglon__nombre { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.renglon__abrir:focus-visible { outline: none; }
+.renglon__abrir:focus-visible::after { outline: 2px solid var(--sitio-hoja); outline-offset: 3px; }
+.renglon__abrir .ic { align-self: center; color: var(--sitio-hoja); }
+.renglon__pedir { position: relative; z-index: 1; }
+
+/* El producto por dentro: foto, precios de hoy y la descripción abajo. */
+.producto__foto { width: 100%; height: clamp(180px, 34vh, 300px); object-fit: contain; padding: var(--esp-m); border-radius: 12px; background: var(--sitio-vitrina); }
+.sitio .modal .titulo-modal { font: 560 var(--texto-titulo)/1.15 var(--sitio-titulos); font-variation-settings: var(--sitio-suave); }
+.producto__descripcion { margin: 0; padding-top: var(--esp-m); border-top: 1px solid var(--color-linea); max-width: 60ch; font: 400 var(--texto-m)/1.6 var(--fuente); color: var(--color-tinta); white-space: pre-line; overflow-wrap: anywhere; text-wrap: pretty; }
+.modal__pie .contacto__whatsapp { justify-content: center; margin-top: 0; }

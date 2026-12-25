@@ -64,6 +64,7 @@ describe("src/styles/storefront.css", () => {
 const state = vi.hoisted(() => ({ current: null as unknown }));
 vi.mock("../../src/modules/storefront/usePriceList", () => ({ usePriceList: () => state.current }));
 vi.mock("../../src/shared/theme/ThemeToggle", () => ({ ThemeToggle: () => null }));
+const { ProductSheet } = await import("../../src/modules/storefront/ProductSheet");
 const { PublicPricesPage } = await import("../../src/pages/PublicPricesPage");
 
 const base: PriceListState = {
@@ -79,6 +80,29 @@ const render = (patch: Partial<PriceListState>, rubro?: Rubro) => {
   state.current = { ...base, ...patch };
   return renderToStaticMarkup(<PublicPricesPage rubro={rubro} />);
 };
+
+describe("Sitio público: entrar a un producto", () => {
+  const product = (description: string | null) => groupProducts([{ ...rows[0]!, description }])[0]!;
+  const sheet = (description: string | null) =>
+    renderToStaticMarkup(<ProductSheet product={product(description)} open changed={new Set()} onClose={() => undefined} />);
+
+  it("cada producto de la lista es un botón que lo abre, tenga o no descripción", () => {
+    const html = render({ products: groupProducts(rows) });
+    expect(html.match(/<button type="button" class="renglon__abrir" aria-haspopup="dialog">/g)).toHaveLength(2);
+  });
+
+  it("muestra el precio de hoy y, abajo, la descripción", () => {
+    const html = sheet("Para granolas y postres.");
+    expect(html).toContain("Del local · Frutos secos");
+    expect(html).toContain('<p class="producto__descripcion">Para granolas y postres.</p>');
+    expect(html.indexOf("$4.000")).toBeLessThan(html.indexOf("producto__descripcion"));
+  });
+
+  it("sin descripción no deja el lugar vacío, y el texto nunca se interpreta como HTML", () => {
+    expect(sheet(null)).not.toContain("producto__descripcion");
+    expect(sheet("<img src=x>")).toContain("&lt;img src=x&gt;");
+  });
+});
 
 const siteCss = stripComments(read("src/styles/storefront.css"));
 

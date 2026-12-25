@@ -19,6 +19,8 @@ export type PriceRow = {
   availability: string;
   /** Ruta de la foto del producto en el bucket «productos» (vista previa: columna nueva). */
   photo_path?: string | null;
+  /** Descripción que escribe Administración: usos y características. */
+  description?: string | null;
 };
 
 export type PublicPresentation = {
@@ -36,6 +38,8 @@ export type PublicProduct = {
   category: string | null;
   /** Ruta de la foto en el bucket «productos», si la cargó Administración. */
   photoPath: string | null;
+  /** Usos y características, si las cargó Administración. */
+  description: string | null;
   presentations: PublicPresentation[];
 };
 
@@ -68,7 +72,7 @@ export function groupProducts(rows: readonly PriceRow[]): PublicProduct[] {
     if (!Number.isFinite(price) || price <= 0) continue;
     let product = byId.get(row.product_id);
     if (!product) {
-      product = { id: row.product_id, name: row.product_name, brand: row.brand_name || null, category: row.category_name || null, photoPath: safePhotoPath(row.photo_path), presentations: [] };
+      product = { id: row.product_id, name: row.product_name, brand: row.brand_name || null, category: row.category_name || null, photoPath: safePhotoPath(row.photo_path), description: row.description?.trim() || null, presentations: [] };
       byId.set(row.product_id, product);
     }
     product.presentations.push({

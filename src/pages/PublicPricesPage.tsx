@@ -5,6 +5,7 @@ import { usePriceList } from "../modules/storefront/usePriceList";
 import { PhotoHero } from "../modules/storefront/PhotoHero";
 import { AlverdeLogo } from "../modules/storefront/AlverdeLogo";
 import { ProductShowcase } from "../modules/storefront/ProductShowcase";
+import { PresentationList, ProductSheet } from "../modules/storefront/ProductSheet";
 import { NoveltyGrid } from "../modules/storefront/NoveltyGrid";
 import { fetchShowcases } from "../modules/storefront/api";
 import { productForShowcase, withFallback, type Showcases } from "../modules/storefront/showcase";
@@ -13,13 +14,11 @@ import { FEATURED_PRODUCTS, MAIN_BRANCH, NEW_PRODUCTS, mapsHref, OPENING_HOURS, 
 import { RUBROS, rubroPath, type Rubro } from "../modules/storefront/rubros";
 import {
   EMPTY_PRICE_FILTERS,
-  availabilityNote,
   liveOffer,
   categoriesOf,
   countText,
   filterProducts,
   groupByCategory,
-  priceText,
   type PriceListFilters,
   productPhotoUrl,
   type PublicProduct
@@ -63,6 +62,12 @@ export function PublicPricesPage({ rubro }: { rubro?: Rubro } = {}) {
   useEffect(() => { setToday(todayLine()); }, []);
   const featured = withFallback(showcases?.destacados, FEATURED_PRODUCTS);
   const novelties = withFallback(showcases?.novedades, NEW_PRODUCTS);
+
+  // El producto abierto. Se busca en la lista por id para que su precio siga al día, y al cerrar
+  // queda dibujado: así el diálogo se cierra solo y el cursor vuelve al producto que lo abrió.
+  const [sheet, setSheet] = useState<{ id: string; open: boolean } | null>(null);
+  const sheetProduct = products.find((p) => p.id === sheet?.id);
+  const closeSheet = () => setSheet((current) => current && { ...current, open: false });
 
   const categories = categoriesOf(products);
   const visible = filterProducts(products, filters);
@@ -235,7 +240,7 @@ export function PublicPricesPage({ rubro }: { rubro?: Rubro } = {}) {
                   <section key={group.category} className="precios__rubro" aria-label={group.category}>
                     <h3 className="precios__titulo">{group.category}</h3>
                     <ul className="precios__lista">
-                      {group.products.map((product) => <PriceRows key={product.id} product={product} changed={changed} />)}
+                      {group.products.map((product) => <PriceRows key={product.id} product={product} changed={changed} onOpen={() => setSheet({ id: product.id, open: true })} />)}
                     </ul>
                   </section>
                 ))}
@@ -287,6 +292,7 @@ export function PublicPricesPage({ rubro }: { rubro?: Rubro } = {}) {
           </div>
         </section>
       </main>
+      {sheet && sheetProduct && <ProductSheet key={sheetProduct.id} product={sheetProduct} open={sheet.open} changed={changed} onClose={closeSheet} />}
       <nav className="barra-accion" aria-label="Accesos rápidos">
         <a className="barra-accion__lista" href="#precios">Lista de precios</a>
         <a className="barra-accion__wa" href={whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp</a>
@@ -346,8 +352,8 @@ function PriceListSkeleton() {
   );
 }
 
-/** Un producto en la lista: su nombre y, debajo, cada presentación con el precio a la derecha. */
-function PriceRows({ product, changed }: { product: PublicProduct; changed: ReadonlySet<string> }) {
+/** Un producto en la lista: su nombre, que lo abre, y debajo cada presentación con el precio a la derecha. */
+function PriceRows({ product, changed, onOpen }: { product: PublicProduct; changed: ReadonlySet<string>; onOpen: () => void }) {
   return (
     <li className={product.photoPath ? "renglon renglon--foto" : "renglon"}>
       {product.photoPath && (
@@ -355,26 +361,15 @@ function PriceRows({ product, changed }: { product: PublicProduct; changed: Read
       )}
       <div className="renglon__cuerpo">
       <p className="renglon__producto">
-        <span className="renglon__nombre">{product.name}</span>
-        {product.brand && <span className="renglon__marca">{product.brand}</span>}
+        <button type="button" className="renglon__abrir" aria-haspopup="dialog" onClick={onOpen}>
+          <span className="renglon__nombre">{product.name}</span>
+          {product.brand && <span className="renglon__marca">{product.brand}</span>}
+          <Icon name="chevron_right" />
+        </button>
         <a className="renglon__pedir" href={whatsappHref(productOrderMessage(product.name, product.brand))} target="_blank" rel="noopener noreferrer"
           aria-label={`Pedir ${product.name} por WhatsApp`}>Pedir por WhatsApp</a>
       </p>
-      <ul className="renglon__presentaciones">
-        {product.presentations.map((presentation) => {
-          const note = availabilityNote(presentation);
-          return (
-            <li key={presentation.id} className={`renglon__linea renglon__linea--${presentation.availability}`}>
-              <span className="renglon__que">
-                {presentation.name}
-                {note && <span className="renglon__aviso">{note}</span>}
-              </span>
-              <span className="renglon__puntos" aria-hidden="true" />
-              <span className={changed.has(presentation.id) ? "precio sitio__precio--cambio" : "precio"}>{priceText(presentation)}</span>
-            </li>
-          );
-        })}
-      </ul>
+      <PresentationList product={product} changed={changed} />
       </div>
     </li>
   );
