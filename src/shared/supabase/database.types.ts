@@ -27,6 +27,7 @@ export type Database = {
           price: number;
           availability: string;
           photo_path: string | null;
+          description: string | null;
         }[];
       };
       public_showcase: {

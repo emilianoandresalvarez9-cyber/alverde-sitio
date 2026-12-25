@@ -154,7 +154,7 @@ describe("groupByCategory y availabilityNote: la lista como la de un local", () 
 
 describe("findProduct y liveOffer: lo que la vitrina toma de la lista", () => {
   const product = (name: string, brand: string | null, presentations: Array<[string, number, "disponible" | "ultimas" | "sin_stock", boolean?]>) => ({
-    id: name, name, brand, category: null, photoPath: null,
+    id: name, name, brand, category: null, photoPath: null, description: null,
     presentations: presentations.map(([pname, price, availability, soldByWeight], i) => ({ id: `${name}-${i}`, name: pname, price, availability, soldByWeight: soldByWeight ?? false }))
   });
   const list = [
@@ -185,6 +185,15 @@ describe("findProduct y liveOffer: lo que la vitrina toma de la lista", () => {
     const agotado = product("Kombucha", null, [["Botella 1 L", 9000, "sin_stock"], ["Botella 330 ml", 3500, "sin_stock"]]);
     expect(liveOffer(agotado)).toEqual({ presentation: "Botella 330 ml", price: "$3.500", note: "Sin stock" });
     expect(liveOffer(null)).toBeNull();
+  });
+});
+
+describe("descripción por producto", () => {
+  it("toma la de la fila sin espacios de más; vacía, en blanco o ausente queda en null", () => {
+    expect(groupProducts([row({ description: " Para guisos.\nSin sal. " })])[0]?.description).toBe("Para guisos.\nSin sal.");
+    expect(groupProducts([row({ description: "  " })])[0]?.description).toBeNull();
+    expect(groupProducts([row({ description: null })])[0]?.description).toBeNull();
+    expect(groupProducts([row({})])[0]?.description).toBeNull();
   });
 });
 

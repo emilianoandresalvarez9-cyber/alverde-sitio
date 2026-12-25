@@ -12,7 +12,7 @@ consultas de sólo lectura que el sistema publica para visitantes sin cuenta:
 | Consulta | Qué devuelve |
 |---|---|
 | `public_branches()` | Sucursales abiertas, con nombre y dirección |
-| `public_price_list(p_branch_id)` | Productos con precio y disponibilidad (disponible, últimas, sin stock) |
+| `public_price_list(p_branch_id)` | Productos con precio, disponibilidad (disponible, últimas, sin stock), foto y descripción |
 | `public_showcase()` | Vitrinas Destacados y Novedades que arma Administración: producto, texto y foto |
 
 Ese es el contrato entre los dos proyectos. Está escrito en `src/shared/supabase/database.types.ts`.
