@@ -86,9 +86,12 @@ describe("Sitio público: entrar a un producto", () => {
   const sheet = (description: string | null) =>
     renderToStaticMarkup(<ProductSheet product={product(description)} open changed={new Set()} onClose={() => undefined} />);
 
-  it("cada producto de la lista es un botón que lo abre, tenga o no descripción", () => {
-    const html = render({ products: groupProducts(rows) });
-    expect(html.match(/<button type="button" class="renglon__abrir" aria-haspopup="dialog">/g)).toHaveLength(2);
+  it("sólo se abre el producto que tiene descripción; vacía o en blanco, queda como texto", () => {
+    const opener = /<button type="button" class="renglon__abrir" aria-haspopup="dialog"><span class="renglon__nombre">([^<]+)</g;
+    const opened = (description: string | null) =>
+      [...render({ products: groupProducts(rows.map((r) => r.product_id === "f1" ? { ...r, description } : r)) }).matchAll(opener)].map((m) => m[1]);
+    expect(opened("Para granolas y postres.")).toEqual(["Almendras"]);
+    for (const empty of [null, "", "  \n "]) expect(opened(empty)).toEqual([]);
   });
 
   it("muestra el precio de hoy y, abajo, la descripción", () => {

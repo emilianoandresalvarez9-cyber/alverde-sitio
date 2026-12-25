@@ -352,8 +352,17 @@ function PriceListSkeleton() {
   );
 }
 
-/** Un producto en la lista: su nombre, que lo abre, y debajo cada presentación con el precio a la derecha. */
+/**
+ * Un producto en la lista: su nombre y debajo cada presentación con el precio a la derecha. Sólo si
+ * tiene descripción se puede abrir: sin ella, adentro no habría nada nuevo para ver.
+ */
 function PriceRows({ product, changed, onOpen }: { product: PublicProduct; changed: ReadonlySet<string>; onOpen: () => void }) {
+  const title = (
+    <>
+      <span className="renglon__nombre">{product.name}</span>
+      {product.brand && <span className="renglon__marca">{product.brand}</span>}
+    </>
+  );
   return (
     <li className={product.photoPath ? "renglon renglon--foto" : "renglon"}>
       {product.photoPath && (
@@ -361,11 +370,12 @@ function PriceRows({ product, changed, onOpen }: { product: PublicProduct; chang
       )}
       <div className="renglon__cuerpo">
       <p className="renglon__producto">
-        <button type="button" className="renglon__abrir" aria-haspopup="dialog" onClick={onOpen}>
-          <span className="renglon__nombre">{product.name}</span>
-          {product.brand && <span className="renglon__marca">{product.brand}</span>}
-          <Icon name="chevron_right" />
-        </button>
+        {product.description ? (
+          <button type="button" className="renglon__abrir" aria-haspopup="dialog" onClick={onOpen}>
+            {title}
+            <Icon name="chevron_right" />
+          </button>
+        ) : title}
         <a className="renglon__pedir" href={whatsappHref(productOrderMessage(product.name, product.brand))} target="_blank" rel="noopener noreferrer"
           aria-label={`Pedir ${product.name} por WhatsApp`}>Pedir por WhatsApp</a>
       </p>

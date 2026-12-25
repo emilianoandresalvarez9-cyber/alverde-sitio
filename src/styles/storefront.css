@@ -368,7 +368,7 @@ html:has(.sitio) { scroll-behavior: smooth; }
   .renglon__foto { width: 56px; height: 56px; }
 }
 
-/* Entrar a un producto: todo el renglón es la zona de toque del nombre; «Pedir por WhatsApp» queda encima. */
+/* Entrar a un producto (sólo si tiene descripción): todo el renglón es la zona de toque del nombre; «Pedir por WhatsApp» queda encima. */
 .renglon { position: relative; }
 .renglon__abrir { display: inline-flex; align-items: baseline; flex-wrap: wrap; gap: 0 var(--esp-s); padding: 0; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; }
 .renglon__abrir::after { content: ""; position: absolute; inset: 0; border-radius: 6px; }
